@@ -16,6 +16,10 @@ the server does not start. A persistent server applies later edits to your YAML 
 own, but needs a restart for changes to `settings.yml`. See
 [Configuration Changes](#config-changes).
 
+`recyclarr-server --help` lists the command-line options the server accepts, and `--version` prints
+its version. Any other argument stops the server from starting. Set directories, the API key, and
+other settings with [environment variables][env-vars] and `settings.yml`.
+
 ## Persistent Server {/*#persistent*/}
 
 A persistent server keeps running until you stop it. The [Docker image][docker] and the
@@ -95,6 +99,7 @@ apply to the next command.
 [monitoring]: ../monitoring.mdx
 [api-key]: ./security.mdx#api-key
 [base-url]: ../cli-settings.mdx#base-url
+[env-vars]: ../env-vars.mdx
 [env-server-url]: ../env-vars.mdx#server-url
 [provider-updates]: ../settings/resource-providers/index.mdx#updates
 [include-config]: ../configuration/include.mdx#config
