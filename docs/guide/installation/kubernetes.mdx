@@ -113,8 +113,9 @@ only when it starts. `helm upgrade` restarts the pod when files or the API key i
 change. When you change a configs or includes ConfigMap you manage, Kubernetes updates the mounted
 files after a short delay, and the server picks up the edit. After you change a settings ConfigMap
 you manage, a Secret the container reads through `env` or `envFrom`, or a file mounted with
-[extra volumes](#extra-volumes), restart the Deployment yourself or let [Reloader][reloader] do it.
-Reloader reads an annotation on the Deployment, which you set with `deploymentAnnotations`:
+[extra volumes](#extra-volumes), restart the pod yourself or let [Reloader][reloader] do it.
+Reloader reads an annotation on the Deployment or StatefulSet, which you set with
+`deploymentAnnotations`:
 
 ```yml
 deploymentAnnotations:
@@ -191,6 +192,7 @@ Both blocks take the same values:
 | `size`               | `1Gi`           | `2Gi`           | Size of the claim                                             |
 | `labels`             | `{}`            | `{}`            | Labels for the claim the chart creates                        |
 | `annotations`        | `{}`            | `{}`            | Annotations for the claim the chart creates                   |
+| `dataSourceRef`      | none            | none            | Fill a new claim from a snapshot or a backup restore          |
 | `emptyDir.sizeLimit` | none            | none            | Size limit of the `emptyDir`                                  |
 | `emptyDir.medium`    | none            | none            | `Memory` uses a tmpfs, which counts against the memory limit  |
 
@@ -222,6 +224,21 @@ persistence:
     existingClaim: my-recyclarr-data
 ```
 
+To fill a new claim with existing data, set `dataSourceRef` to a VolumeSnapshot or to the volume
+populator of a backup tool. Kubernetes uses it only when it creates the claim. It applies only to
+claims the chart creates, so `helm install` fails if you set it together with `existingClaim` or
+`enabled: false`. A source without `apiGroup` must be a PersistentVolumeClaim. This example fills
+the state claim from a VolumeSnapshot:
+
+```yml
+persistence:
+  state:
+    dataSourceRef:
+      apiGroup: snapshot.storage.k8s.io
+      kind: VolumeSnapshot
+      name: recyclarr-state
+```
+
 State and data must use different claims. Both would mount the claim's root, and the server locks
 each directory, so `helm install` fails if they point at the same claim.
 
@@ -242,6 +259,31 @@ Unless the data directory is on a claim, log files are lost when the pod is recr
 collects the server's console output, so you may want to turn off log files with
 [`server.logging.files`][logging-files] in `settings.content`.
 
+## StatefulSet {/*#statefulset*/}
+
+The chart runs the server as a Deployment by default. Set `controller.kind: StatefulSet` to run it
+as a StatefulSet instead. The StatefulSet then creates the claims for state and data from claim
+templates, named `state-<name>-0` and `data-<name>-0`. `<name>` is the release name, with
+`-recyclarr` added when the release name does not contain `recyclarr`: a release named `recyclarr`
+gets `state-recyclarr-0`. Claims you set with `existingClaim` and `emptyDir` volumes work the same
+as with a Deployment.
+
+Kubernetes rejects changes to claim templates. After install, you cannot change `storageClass`,
+`accessMode`, `size`, `labels`, `annotations`, or `dataSourceRef` for the claims the StatefulSet
+creates. The same applies to `controller.podManagementPolicy` (default `Parallel`). The chart's
+`helm.sh/resource-policy: keep` annotation is not on these claims, because Helm does not create
+them. Uninstalling the chart leaves both claims in place, so delete them yourself when you no longer
+need them.
+
+:::warning
+
+Changing `controller.kind` on an installed release also changes the claim names, so the server
+starts with new, empty claims. The old claims stay, except a data claim the chart created for a
+Deployment, which Helm deletes. To keep your sync state, set `persistence.state.existingClaim` to
+the old state claim.
+
+:::
+
 ## Running CLI Commands {/*#cli*/}
 
 The `recyclarr` CLI in the pod sends commands to the server in the same pod with the same API key,
@@ -250,6 +292,8 @@ so it needs no setup. `helm install` prints the exact command for your release:
 ```bash
 kubectl exec deploy/recyclarr -- recyclarr sync --preview
 ```
+
+With `controller.kind: StatefulSet`, use `statefulset/recyclarr` in place of `deploy/recyclarr`.
 
 ## Network and Monitoring {/*#network*/}
 
@@ -270,6 +314,29 @@ The pod has startup, liveness, and readiness probes on the management port. To h
 Operator scrape [metrics][monitoring], set `serviceMonitor.enabled: true`. Set
 `serviceMonitor.interval` to change the scrape interval and `serviceMonitor.labels` to add labels
 your Prometheus selects on.
+
+Set `prometheusRule.enabled: true` to add a PrometheusRule with two alerts, and
+`prometheusRule.labels` to add labels your Prometheus selects rules on. The rules match the metrics
+the ServiceMonitor scrapes, so `helm install` fails unless `serviceMonitor.enabled` is also `true`.
+
+| Alert                 | Fires when                                                           |
+| --------------------- | -------------------------------------------------------------------- |
+| `RecyclarrDown`       | Prometheus has not reached the server for 5 minutes                  |
+| `RecyclarrSyncFailed` | A sync in the last hour ended `failed` or `partial` (some instances) |
+
+Set `grafanaDashboard.enabled: true` to add a Grafana dashboard for sync results and duration,
+requests to Sonarr and Radarr, and requests to the API. It shows the metrics the ServiceMonitor
+scrapes, selected by namespace and Service. The chart puts the dashboard in a ConfigMap with the
+`grafana_dashboard: "1"` label that the Grafana sidecar watches, for example in
+kube-prometheus-stack. Add labels and annotations to the ConfigMap with `grafanaDashboard.labels`
+and `grafanaDashboard.annotations`, for example a sidecar annotation that sets the dashboard folder.
+
+If you use grafana-operator instead, set `grafanaDashboard.grafanaOperator.enabled: true` and set
+`grafanaDashboard.grafanaOperator.matchLabels` to the labels of your Grafana instances
+(`helm install` fails without them). The chart then creates a GrafanaDashboard that imports the
+dashboard from the ConfigMap, and leaves out the sidecar label.
+`grafanaDashboard.grafanaOperator.folder` sets the Grafana folder, and `allowCrossNamespaceImport`
+(default `true`) lets a Grafana instance in another namespace import the dashboard.
 
 To export telemetry to an OpenTelemetry Collector, set the [OpenTelemetry variables][otel] in `env`:
 
@@ -306,21 +373,23 @@ gives that download 5 minutes.
 
 ## Other Values {/*#other-values*/}
 
-The chart runs one replica with the `Recreate` update strategy, because only one server can use the
-state volume at a time. With the default security contexts, the pod meets the Kubernetes Pod
-Security `restricted` profile: it runs as the non-root UID and GID `1000` with the `RuntimeDefault`
-seccomp profile, a read-only root filesystem, no privilege escalation, and all capabilities dropped.
-The `helm test` pod runs the Recyclarr image with the same security contexts, so it passes in
-namespaces that enforce that profile. Helm deletes a test pod that succeeds and keeps one that
-fails, so you can read its logs, until the next test run.
+The chart runs one replica, because only one server can use the state volume at a time. A Deployment
+uses the `Recreate` update strategy, and a StatefulSet replaces its single pod the same way: the old
+pod stops before the new one starts. With the default security contexts, the pod meets the
+Kubernetes Pod Security `restricted` profile: it runs as the non-root UID and GID `1000` with the
+`RuntimeDefault` seccomp profile, a read-only root filesystem, no privilege escalation, and all
+capabilities dropped. The `helm test` pod runs the Recyclarr image with the same security contexts,
+so it passes in namespaces that enforce that profile. Helm deletes a test pod that succeeds and
+keeps one that fails, so you can read its logs, until the next test run.
 
 `initContainers` and `extraContainers` add init containers and sidecars, using the standard
 Kubernetes container spec. They can mount the chart's volumes by name (`data`, `state`, `tmp`,
 `configs`, `includes`, `settings`) and any [extra volumes](#extra-volumes). The chart applies no
 security context to them, so set one yourself if your namespace enforces a Pod Security profile.
 
-`deploymentAnnotations` and `deploymentLabels` apply to the Deployment, and `podAnnotations` and
-`podLabels` apply to the pod. Chart labels take precedence over both label values.
+`deploymentAnnotations` and `deploymentLabels` apply to the Deployment or StatefulSet, and
+`podAnnotations` and `podLabels` apply to the pod. Chart labels take precedence over both label
+values.
 
 Other values follow common Helm chart conventions: `image`, `imagePullSecrets`, `nameOverride`,
 `fullnameOverride`, `serviceAccount`, `podSecurityContext`, `securityContext`, `priorityClassName`,
