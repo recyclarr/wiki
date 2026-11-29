@@ -33,6 +33,7 @@ A persistent server:
   [data directory][data-dir].
 - Serves health probes and metrics on a separate [management port][monitoring].
 - Keeps its sync jobs in `server.db` in the [state directory][state-dir].
+- Can let people [sign in to the web UI][sign-in] with a username and password.
 
 A persistent server needs an [API key][api-key] and does not start without one.
 
@@ -44,10 +45,10 @@ variable for you.
 
 If no server address is set, each CLI command starts its own ephemeral server. The ephemeral server
 listens only on the local machine, handles that one command, and stops when the command ends. It
-does not run the built-in schedule, opens no management port, and does not keep its jobs after it
-stops. It writes log files to `logs/server/` in the [data directory][data-dir] and sends
-notifications. It downloads guide data only when its cached copy is [out of date][provider-updates],
-so most commands start without network access.
+does not run the built-in schedule, opens no management port, offers no web UI sign-in, and does not
+keep its jobs after it stops. It writes log files to `logs/server/` in the
+[data directory][data-dir] and sends notifications. It downloads guide data only when its cached
+copy is [out of date][provider-updates], so most commands start without network access.
 
 This is the default when you run `recyclarr` outside Docker without any extra setup. You do not need
 to set an API key: the CLI creates a new one-time key for each command and gives it to the ephemeral
@@ -98,6 +99,7 @@ apply to the next command.
 [state-dir]: ../../guide/file-structure.mdx#state-directory
 [monitoring]: ../monitoring.mdx
 [api-key]: ./security.mdx#api-key
+[sign-in]: ./security.mdx#sign-in
 [base-url]: ../cli-settings.mdx#base-url
 [env-vars]: ../env-vars.mdx
 [env-server-url]: ../env-vars.mdx#server-url

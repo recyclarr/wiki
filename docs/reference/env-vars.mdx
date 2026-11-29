@@ -107,6 +107,62 @@ export RECYCLARR_API_KEY_FILE="/run/secrets/recyclarr_api_key"
 Set only one of `RECYCLARR_API_KEY` and `RECYCLARR_API_KEY_FILE`; setting both is an error. The
 server reads the file again on every request, so you can rotate the key without a restart.
 
+## Web UI Sign-In {/*#sign-in*/}
+
+These variables set the username and password that people use to [sign in to the web UI][sign-in].
+Only a persistent server reads them, and only when it starts, so a change needs a restart. An
+[ephemeral server][ephemeral] ignores them and offers no sign-in.
+
+Without a username and password, the server still starts, and the sign-in page says that sign-in is
+not set up. An empty value counts as unset. An invalid value stops the server at startup with a
+fatal error.
+
+### `RECYCLARR_AUTH_USERNAME` {/*#auth-username*/}
+
+The username to sign in with, at most 64 characters. Set it together with
+[`RECYCLARR_AUTH_PASSWORD`](#auth-password); setting only one of the two is an error.
+
+```bash
+export RECYCLARR_AUTH_USERNAME="admin"
+```
+
+### `RECYCLARR_AUTH_PASSWORD` {/*#auth-password*/}
+
+The password to sign in with, in plain text. It must be 12 to 128 characters long. Set it together
+with [`RECYCLARR_AUTH_USERNAME`](#auth-username).
+
+```bash
+export RECYCLARR_AUTH_PASSWORD="change-this-password"
+```
+
+### `RECYCLARR_AUTH_USERNAME_FILE` and `RECYCLARR_AUTH_PASSWORD_FILE` {/*#auth-files*/}
+
+The path of a file that contains the username or the password, such as a Docker Compose secret or a
+Kubernetes Secret volume. Use them to keep these values out of the environment. Each one is an
+alternative to the variable of the same name without `_FILE`, and the value in the file has the same
+length limits.
+
+```bash
+export RECYCLARR_AUTH_PASSWORD_FILE="/run/secrets/recyclarr_password"
+```
+
+They follow the rules of [`RECYCLARR_API_KEY_FILE`](#api-key-file): set only one of a variable and
+its `_FILE` variant, and trailing line breaks in the file are ignored. If the server cannot read the
+file, it does not start. Unlike the key file, the server reads these files only when it starts.
+
+### `RECYCLARR_AUTH_SESSION_DAYS` {/*#auth-session-days*/}
+
+How many days a browser stays signed in without being used. If unset or empty, defaults to `30`.
+Each use starts the count again, so a browser you use regularly stays signed in. There is no maximum
+session age.
+
+```bash
+export RECYCLARR_AUTH_SESSION_DAYS=7
+```
+
+The value must be a whole number of days, at least 1. Values such as `0` or `abc` stop the server at
+startup. After a restart, a new value also applies to browsers that are already signed in.
+
 ## `OTEL_*` {/*#otel*/}
 
 The standard OpenTelemetry variables. Setting `OTEL_EXPORTER_OTLP_ENDPOINT` makes the server export
@@ -136,5 +192,7 @@ See [no-color.org](https://no-color.org/) for more information about this standa
 [migrations]: ../guide/troubleshooting/migrations.mdx
 [base-url]: ./cli-settings.mdx#base-url
 [api-key]: ./server/security.mdx#api-key
+[sign-in]: ./server/security.mdx#sign-in
+[ephemeral]: ./server/running.mdx#ephemeral
 [cli-api-key]: ./cli-settings.mdx#api-key
 [otel]: ./monitoring.mdx#opentelemetry

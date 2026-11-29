@@ -222,6 +222,12 @@ Recyclarr's Docker container is **rootless**. Use the `user` property (in Docker
   The server's API key, or the path of a file that contains it. The image has no default, and the
   server does not start without a key. See [API Key](#api-key).
 
+- `RECYCLARR_AUTH_USERNAME` and `RECYCLARR_AUTH_PASSWORD`, or their `_FILE` variants (Optional)\
+  The username and password for signing in to the web UI. See [Web UI Sign-In](#sign-in).
+
+- `RECYCLARR_AUTH_SESSION_DAYS` (Default: `30`)\
+  How many days an unused browser stays signed in. See [Environment Variables][env-session-days].
+
 - `TZ` (Default: `UTC`)\
   The time zone for Recyclarr's local time in the container. The [sync schedule](#scheduling) uses
   this time zone.
@@ -285,6 +291,46 @@ Create the file with `openssl rand -hex 32 > recyclarr_api_key.txt`. The contain
 [user](#docker-compose-example) must be able to read it. The server reads the file again on each
 request, so a new key takes effect without a restart. Update `cli.yml` on any other machine that
 uses the old key.
+
+### Web UI Sign-In {/*#sign-in*/}
+
+To let people [sign in to the web UI][sign-in], set a username and password on the container. This
+example sets the username directly and gives the server the password as a
+[Compose secret][compose-secrets]:
+
+```yml
+services:
+  recyclarr:
+    # ...
+    environment:
+      - TZ=America/Santiago
+      - RECYCLARR_API_KEY=${RECYCLARR_API_KEY}
+      - RECYCLARR_AUTH_USERNAME=admin
+      - RECYCLARR_AUTH_PASSWORD_FILE=/run/secrets/recyclarr_password
+    secrets:
+      - recyclarr_password
+
+secrets:
+  recyclarr_password:
+    file: ./recyclarr_password.txt
+```
+
+1. Write the password to `recyclarr_password.txt` next to `compose.yaml`. The container's
+   [user](#docker-compose-example) must be able to read it. See
+   [`RECYCLARR_AUTH_PASSWORD`][env-password] for password requirements.
+
+1. Start or recreate the container:
+
+   ```bash
+   docker compose up -d
+   ```
+
+The server reads the username and password only when it starts. After you edit the password file,
+run `docker compose restart recyclarr`; after you edit `compose.yaml`, run `docker compose up -d`.
+If a value is invalid, the server stops right after it starts, and `docker logs recyclarr` shows
+why.
+
+`docker exec` commands keep using the API key and do not need the username or password.
 
 ## Configuration Changes {/*#config-changes*/}
 
@@ -472,6 +518,9 @@ services:
 [env-config]: ../../reference/env-vars.mdx#config-dir
 [env-data]: ../../reference/env-vars.mdx#data-dir
 [env-state]: ../../reference/env-vars.mdx#state-dir
+[env-session-days]: ../../reference/env-vars.mdx#auth-session-days
+[env-password]: ../../reference/env-vars.mdx#auth-password
+[sign-in]: ../../reference/server/security.mdx#sign-in
 [schedule]: ../../reference/settings/server.mdx#schedule
 [running]: ../../reference/server/running.mdx
 [schedule-cron]: ../../reference/settings/server.mdx#schedule-cron
