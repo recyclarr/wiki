@@ -1,19 +1,20 @@
 ---
 title: Security
 sidebar_position: 4
-description: The server API key, and how to limit which clients can reach the server
+description: The server API key, web UI sign-in, and how to limit which clients can reach the server
 ---
 
 A [persistent server][persistent] accepts requests from any client that can reach its ports. The
-server API key decides which requests it acts on, and your network setup decides which clients can
-reach it.
+server API key and the web UI sign-in decide which requests it acts on, and your network setup
+decides which clients can reach it.
 
 ## Server API Key {/*#api-key*/}
 
 Every request to the server's API (any path under `/api`) must include the server API key. This
 keeps other programs on your network, or other users on your machine, from starting syncs or
-deleting custom formats in your Sonarr and Radarr instances. The [API reference][api-reference]
-pages need no key. Health probes and metrics need no key either, but they are on the separate
+deleting custom formats in your Sonarr and Radarr instances. Browsers [sign in](#sign-in) instead,
+and the requests that sign them in need no key. The [API reference][api-reference] pages need no
+key. Health probes and metrics need no key either, but they are on the separate
 [management port][monitoring], not the API port.
 
 ### Setting the Key {/*#api-key-server*/}
@@ -58,11 +59,55 @@ When the key is missing or wrong, the server responds with `401 Unauthorized`, a
 The Recyclarr server rejected the request: missing or wrong API key. Set server.api_key in cli.yml, or the RECYCLARR_API_KEY or RECYCLARR_API_KEY_FILE environment variable, to the key the server uses.
 ```
 
+## Web UI Sign-In {/*#sign-in*/}
+
+A persistent server can let people sign in to the web UI with a username and password that you set
+in [environment variables][env-sign-in]. Only browsers use this sign-in. The CLI, scripts, and
+schedulers keep sending the [API key](#api-key), and the sign-in page does not accept the API key.
+
+If you have not set a username and password, the server still starts, and the sign-in page says that
+sign-in is not set up. An [ephemeral server][ephemeral] offers no sign-in.
+
+### Sessions {/*#sessions*/}
+
+When you sign in, the server creates a session and stores it in `server.db` in the
+[state directory][state-dir]. The browser keeps only a cookie named `recyclarr_session`, which page
+scripts cannot read. Sessions stay valid when the server restarts.
+
+A session ends when one of these happens:
+
+- You sign out.
+- The browser goes unused for the [session lifetime][env-session-days].
+- The server starts with a different username or password, or with neither set. This signs out every
+  browser.
+- You delete `server.db`.
+
+### Failed Sign-Ins {/*#failed-sign-ins*/}
+
+The server counts failed sign-ins from all clients together. After 10 failures within one minute, it
+refuses every sign-in attempt, including ones with the right password, until the oldest of those
+failures is a minute old. The sign-in page shows **Too many failed sign-ins**, and the API responds
+with `429 Too Many Requests` and a `Retry-After` header that gives the seconds to wait. The server
+logs each failure as a warning with the username that was tried.
+
+Because the limit applies to everyone, anyone who can reach the server can keep you from signing in
+by failing over and over. Limit which clients can reach the API port; see
+[Network Security](#network-security).
+
+### Reverse Proxies {/*#sign-in-proxies*/}
+
+Recyclarr ignores identity headers that a reverse proxy sets, such as `Remote-User`. Any client that
+reaches the server without going through the proxy could set those headers itself. If a forward-auth
+proxy protects the server, people still sign in to the web UI with the Recyclarr username and
+password.
+
 ## Network Security {/*#network-security*/}
 
-The server serves plain HTTP and has no TLS settings. The API key travels unencrypted between a
-client and the server, and the [management port][monitoring] needs no key at all. Decide which
-clients can reach each port, and add TLS where traffic crosses a network you do not trust.
+The server serves plain HTTP and has no TLS settings. The API key, the web UI password, and the
+session cookie travel unencrypted between a client and the server, and the
+[management port][monitoring] needs no key at all. Decide which clients can reach each port, and add
+TLS where traffic crosses a network you do not trust. The server does not mark the session cookie
+`Secure`, so a browser sends it over plain HTTP too.
 
 - **TLS**: Terminate TLS in front of the server with a reverse proxy, a tunnel, a Kubernetes
   Ingress, or a service mesh. Plain HTTP between that proxy and the server is fine on a network you
@@ -110,10 +155,14 @@ spec:
 ```
 
 [persistent]: ./running.mdx#persistent
+[ephemeral]: ./running.mdx#ephemeral
 [api-reference]: ./api.mdx#api-reference
 [monitoring]: ../monitoring.mdx
 [env-api-key]: ../env-vars.mdx#api-key
 [env-api-key-file]: ../env-vars.mdx#api-key-file
+[env-sign-in]: ../env-vars.mdx#sign-in
+[env-session-days]: ../env-vars.mdx#auth-session-days
+[state-dir]: ../../guide/file-structure.mdx#state-directory
 [serve]: ../../cli/serve.mdx
 [docker-key]: ../../guide/installation/docker.mdx#api-key
 [cli-api-key]: ../cli-settings.mdx#api-key
