@@ -26,18 +26,20 @@ Valid levels:
 
 When used without a level argument (`--log`), defaults to `info`.
 
-The CLI does not write log files. To keep its log output, redirect it to a file. The server writes
-its own log files; see [Obtaining Debug Logs][logs].
+The CLI does not write log files. To keep its log output, redirect it to a file, for example
+`recyclarr sync --log > sync.log`. The server writes its own log files; see
+[Obtaining Debug Logs][logs].
 
 :::info[Output Modes]
 
 Recyclarr has two mutually exclusive output modes:
 
 - **Interactive mode** (default): Shows progress bars, tables, and formatted output. No logs are
-  printed.
-- **Log mode** (`--log`): Shows log output. Interactive UI elements are disabled. Recyclarr also
-  uses this mode, at the `info` level, when its output is redirected to a file or a pipe (except for
-  `list` and `config list templates` commands with `--raw`).
+  printed. When the output is not a terminal (redirected to a file or a pipe, or run through
+  `docker exec` without `-t`), Recyclarr still prints tables and messages, but without colors or the
+  live sync progress display.
+- **Log mode** (`--log`): Shows log output. Interactive UI elements are disabled. Only `--log`
+  selects this mode; redirecting the output does not.
 
 :::
 
