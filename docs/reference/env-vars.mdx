@@ -113,9 +113,8 @@ These variables set the username and password that people use to [sign in to the
 Only a persistent server reads them, and only when it starts, so a change needs a restart. An
 [ephemeral server][ephemeral] ignores them and offers no sign-in.
 
-Without a username and password, the server still starts, and the sign-in page says that sign-in is
-not set up. An empty value counts as unset. An invalid value stops the server at startup with a
-fatal error.
+Without a username and password, the server still starts, but nobody can sign in. An empty value
+counts as unset. An invalid value stops the server at startup with a fatal error.
 
 ### `RECYCLARR_AUTH_USERNAME` {/*#auth-username*/}
 
