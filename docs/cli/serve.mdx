@@ -12,8 +12,8 @@ recyclarr serve [OPTIONS]
 ## Description {/*#description*/}
 
 Runs the Recyclarr server in the foreground until you stop it with Ctrl+C. The server syncs on its
-[built-in schedule][schedule] and accepts commands from the CLI and the [HTTP API][api]. The command
-exits with the server's exit code.
+[built-in schedule][schedule], serves the [web UI][web-ui], and accepts commands from the CLI and
+the [HTTP API][api]. The command exits with the server's exit code.
 
 The server reads its address, ports, logging, and schedule from the
 [`server` settings][server-settings]. It writes log messages to the console and to log files in
@@ -51,6 +51,7 @@ recyclarr serve
 [server-settings]: ../reference/settings/server.mdx
 [base-url]: ../reference/cli-settings.mdx#base-url
 [running]: ../reference/server/running.mdx
+[web-ui]: ../reference/server/web-ui.mdx
 [env-api-key]: ../reference/env-vars.mdx#api-key
 [env-api-key-file]: ../reference/env-vars.mdx#api-key-file
 [api-key]: ../reference/server/security.mdx#api-key

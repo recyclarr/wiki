@@ -332,6 +332,9 @@ why.
 
 `docker exec` commands keep using the API key and do not need the username or password.
 
+To open the [web UI][web-ui], publish port `7982` (see [HTTP API](#http-api)), then go to
+`http://<docker-host>:7982/` in a browser and sign in.
+
 ## Configuration Changes {/*#config-changes*/}
 
 The server checks your YAML configuration once a minute and applies edits without a restart. Run
@@ -414,8 +417,8 @@ all commands.
 ## HTTP API {/*#http-api*/}
 
 The server listens on port `7982` inside the container. The CLI inside the container does not need
-this port published. To call the API from outside the container, publish the port in your compose
-file:
+this port published. To call the API or open the [web UI][web-ui] from outside the container,
+publish the port in your compose file:
 
 ```yml
 services:
@@ -521,6 +524,7 @@ services:
 [env-session-days]: ../../reference/env-vars.mdx#auth-session-days
 [env-password]: ../../reference/env-vars.mdx#auth-password
 [sign-in]: ../../reference/server/security.mdx#sign-in
+[web-ui]: ../../reference/server/web-ui.mdx
 [schedule]: ../../reference/settings/server.mdx#schedule
 [running]: ../../reference/server/running.mdx
 [schedule-cron]: ../../reference/settings/server.mdx#schedule-cron

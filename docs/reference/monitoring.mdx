@@ -6,10 +6,10 @@ description: Health probes, Prometheus metrics, logs, and OpenTelemetry for the 
 
 A [persistent server][persistent] (`recyclarr serve` or the Docker image) has two ports:
 
-| Port       | Default | Serves                                                                  |
-| ---------- | ------- | ----------------------------------------------------------------------- |
-| API        | `7982`  | The [HTTP API][api-ref] and the [API reference pages][api-docs]         |
-| Management | `7983`  | Health probes (`/livez`, `/readyz`) and Prometheus metrics (`/metrics`) |
+| Port       | Default | Serves                                                                                 |
+| ---------- | ------- | -------------------------------------------------------------------------------------- |
+| API        | `7982`  | The [HTTP API][api-ref], the [web UI][web-ui], and the [API reference pages][api-docs] |
+| Management | `7983`  | Health probes (`/livez`, `/readyz`) and Prometheus metrics (`/metrics`)                |
 
 Probes and metrics need no API key, and the server never serves them on the API port. You can
 publish only the API port through a reverse proxy, a Kubernetes Service, or an Ingress, and keep the
@@ -85,6 +85,7 @@ have no link. Health probes and metric scrapes produce no traces.
 [ephemeral]: ./server/running.mdx#ephemeral
 [api-ref]: /api
 [api-docs]: ./server/api.mdx#api-reference
+[web-ui]: ./server/web-ui.mdx
 [job-status]: ./server/api.mdx#jobs
 [port]: ./settings/server.mdx#port
 [bind-address]: ./settings/server.mdx#bind-address

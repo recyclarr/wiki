@@ -1,0 +1,33 @@
+---
+title: Web UI
+sidebar_position: 3
+description: How to open the Recyclarr web UI and which addresses it uses
+---
+
+A persistent server serves the web UI on its API port, at the same address as the API. To open it,
+go to the server's address in a browser:
+
+- `http://localhost:7982/` on the machine that runs the server.
+- `http://<host>:7982/` from another machine, where `<host>` is the server's host name or IP
+  address. This works only when the server accepts connections from other machines; see
+  [`bind_address`][bind-address]. With Docker, publish port `7982` on the container.
+
+`7982` is the default [`port`][port]; use your own port if you changed it. The
+[management port][monitoring] does not serve the UI.
+
+The UI requires you to [sign in][sign-in]. Until you set a username and password, its sign-in page
+tells you how.
+
+Each page has its own URL, so you can bookmark a page or open it in a new tab. `/` takes you to
+`/instances`. When you open a page without being signed in, the browser goes to `/sign-in` and
+returns to that page after you sign in.
+
+The UI must be at the root of its host. You can put a reverse proxy in front of the server for TLS
+(see [Network Security][network-security]), but serving the UI under a path such as
+`example.com/recyclarr/` is not supported.
+
+[bind-address]: ../settings/server.mdx#bind-address
+[port]: ../settings/server.mdx#port
+[monitoring]: ../monitoring.mdx
+[sign-in]: ./security.mdx#sign-in
+[network-security]: ./security.mdx#network-security
