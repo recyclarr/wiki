@@ -1,0 +1,119 @@
+---
+title: Security
+sidebar_position: 4
+description: The server API key, and how to limit which clients can reach the server
+---
+
+A [persistent server][persistent] accepts requests from any client that can reach its ports. The
+server API key decides which requests it acts on, and your network setup decides which clients can
+reach it.
+
+## Server API Key {/*#api-key*/}
+
+Every request to the server's API (any path under `/api`) must include the server API key. This
+keeps other programs on your network, or other users on your machine, from starting syncs or
+deleting custom formats in your Sonarr and Radarr instances. The [API reference][api-reference]
+pages need no key. Health probes and metrics need no key either, but they are on the separate
+[management port][monitoring], not the API port.
+
+### Setting the Key {/*#api-key-server*/}
+
+The server reads its key from one of two environment variables, never from `settings.yml`:
+
+- [`RECYCLARR_API_KEY`][env-api-key] holds the key itself.
+- [`RECYCLARR_API_KEY_FILE`][env-api-key-file] holds the path of a file that contains the key, such
+  as a Docker Compose secret or a Kubernetes Secret volume.
+
+Set only one of them. The server logs a fatal error and exits with a non-zero exit code when neither
+is set, when both are set, when it cannot read the key file, or when the key is shorter than 32
+characters. This applies to [`recyclarr serve`][serve], the [Docker image][docker-key], and any
+other way you run a persistent server.
+
+Use a long random value, for example:
+
+```bash
+openssl rand -hex 32
+```
+
+The server reads the key file again on every request, so you can rotate the key by replacing the
+file's contents without a restart. If the file later becomes unreadable or holds a key that is too
+short, the server rejects every request and logs the cause.
+
+### Sending the Key {/*#api-key-clients*/}
+
+- **The CLI** sends the key from [`server.api_key`][cli-api-key] in `cli.yml`, or from
+  `RECYCLARR_API_KEY` or `RECYCLARR_API_KEY_FILE` when either is set. Inside the Docker container,
+  the CLI reads the same variables as the server, so `docker exec` commands need no extra setup.
+
+- **Other HTTP clients** send the key as a bearer token in the `Authorization` header:
+
+  ```bash
+  curl -H "Authorization: Bearer $RECYCLARR_API_KEY" http://localhost:7982/api/v1/sync/jobs
+  ```
+
+When the key is missing or wrong, the server responds with `401 Unauthorized`, a
+`WWW-Authenticate: Bearer` header, and a Problem Details body. The CLI shows this message:
+
+```txt
+The Recyclarr server rejected the request: missing or wrong API key. Set server.api_key in cli.yml, or the RECYCLARR_API_KEY or RECYCLARR_API_KEY_FILE environment variable, to the key the server uses.
+```
+
+## Network Security {/*#network-security*/}
+
+The server serves plain HTTP and has no TLS settings. The API key travels unencrypted between a
+client and the server, and the [management port][monitoring] needs no key at all. Decide which
+clients can reach each port, and add TLS where traffic crosses a network you do not trust.
+
+- **TLS**: Terminate TLS in front of the server with a reverse proxy, a tunnel, a Kubernetes
+  Ingress, or a service mesh. Plain HTTP between that proxy and the server is fine on a network you
+  trust.
+- **API port**: Publish it only to the clients that need it. CLI commands run with `docker exec`
+  reach the server inside the container, so they need no published port at all.
+- **Management port**: It listens on the same address as the API port. In Docker, publish it only if
+  something outside the container scrapes metrics or probes health. In Kubernetes, probes and
+  Prometheus reach it on the pod IP, so restrict it with a `NetworkPolicy`.
+
+To publish the API port only on the Docker host itself, bind it to the loopback address:
+
+```yml
+services:
+  recyclarr:
+    ports:
+      - 127.0.0.1:7982:7982
+```
+
+This `NetworkPolicy` lets only pods in a `monitoring` namespace reach the management port, while the
+API port stays open to the rest of the cluster. Health probes still work, because a `NetworkPolicy`
+always allows traffic from the pod's own node, where the kubelet runs. Adjust the selectors to your
+cluster:
+
+```yml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: recyclarr
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: recyclarr
+  policyTypes:
+    - Ingress
+  ingress:
+    - ports:
+        - port: 7982
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+      ports:
+        - port: 7983
+```
+
+[persistent]: ./running.mdx#persistent
+[api-reference]: ./api.mdx#api-reference
+[monitoring]: ../monitoring.mdx
+[env-api-key]: ../env-vars.mdx#api-key
+[env-api-key-file]: ../env-vars.mdx#api-key-file
+[serve]: ../../cli/serve.mdx
+[docker-key]: ../../guide/installation/docker.mdx#api-key
+[cli-api-key]: ../cli-settings.mdx#api-key

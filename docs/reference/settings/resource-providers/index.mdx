@@ -75,7 +75,7 @@ The server downloads git providers when it starts and keeps them current while i
 
 - A git provider is due for an update when its last successful download is one hour old, or when you
   change its `clone_url` or `reference`. A persistent server checks every minute for providers that
-  are due. A [temporary server][temporary] checks once, when it starts.
+  are due. An [ephemeral server][ephemeral] checks once, when it starts.
 - When a download fails, the server keeps using the cached copy and waits five minutes before it
   tries that provider again. If a provider has no cached copy yet and its first download fails, the
   server does not start.
@@ -333,8 +333,8 @@ locations.
 
 :::
 
-[temporary]: ../../client-server.mdx#temporary
-[diagnostics]: ../../client-server.mdx#diagnostics
+[ephemeral]: ../../server/running.mdx#ephemeral
+[diagnostics]: ../../server/api.mdx#diagnostics
 [config-create]: ../../../cli/config/config-create.mdx
 [include]: ../../configuration/include.mdx
 [data-dir]: ../../../guide/file-structure.mdx#data-directory

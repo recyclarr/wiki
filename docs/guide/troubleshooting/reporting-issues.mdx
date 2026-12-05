@@ -73,7 +73,7 @@ Below is a list of locations where you can find the server log directory dependi
 | Docker   | `/config/logs/server`                                 |
 
 Each time the server starts, it creates two files whose names start with `recyclarr-server_` and the
-start time. A [persistent server][persistent] writes to the same files until it stops. A temporary
+start time. A [persistent server][persistent] writes to the same files until it stops. An ephemeral
 server, started by a CLI command, creates new files for each command.
 
 - `debug.log`: This is the most important file. This should always be shared.
@@ -83,7 +83,7 @@ server, started by a CLI command, creates new files for each command.
 The CLI does not write log files. If a problem happens in the CLI itself, run the command again with
 `--log verbose` and share that output.
 
-[persistent]: ../../reference/client-server.mdx#persistent
+[persistent]: ../../reference/server/running.mdx#persistent
 [log-files]: ../../reference/settings/server.mdx#logging-files
 
 :::info

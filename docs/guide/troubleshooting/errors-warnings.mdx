@@ -28,7 +28,7 @@ example](../../reference/config-examples.mdx#directory-structure) showing multip
 files and their structure.
 
 [default-yaml]: ../file-structure.mdx#default-yaml
-[config-changes]: ../../reference/client-server.mdx#config-changes
+[config-changes]: ../../reference/server/running.mdx#config-changes
 
 </details>
 
@@ -86,7 +86,7 @@ Error: Cannot lock ... Another Recyclarr server may be using it.
 Each Recyclarr server needs its own data and state directories, and a second server that points at
 the same ones refuses to start. This usually happens when you run a CLI command without
 [`server.base_url`][cli-base-url] in `cli.yml` while a persistent server is already running: the
-CLI starts its own temporary server, which collides with the running one. Set `server.base_url` to
+CLI starts its own ephemeral server, which collides with the running one. Set `server.base_url` to
 the running server's address, or stop that server.
 
 To run two servers on purpose, give each one its own [`RECYCLARR_DATA_DIR`][data-dir] and

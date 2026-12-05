@@ -11,8 +11,8 @@ Most migration steps correspond to major releases.
 ## When Migrations Run {/*#when-migrations-run*/}
 
 Migrations run automatically each time the Recyclarr server starts, before it loads your
-configuration. When a CLI command starts a [temporary server][temporary], migrations run before that
-command too.
+configuration. When a CLI command starts an [ephemeral server][ephemeral], migrations run before
+that command too.
 
 A migration step that changes files logs what it changed, for example which directory it moved or
 deleted. If no migrations are needed, nothing is logged.
@@ -31,4 +31,4 @@ Possible fixes:
 The possible fixes are one or more ways to resolve the problem, typically either performing the
 steps by hand or taking action to allow the migration to succeed the next time Recyclarr starts.
 
-[temporary]: ../../reference/client-server.mdx#temporary
+[ephemeral]: ../../reference/server/running.mdx#ephemeral

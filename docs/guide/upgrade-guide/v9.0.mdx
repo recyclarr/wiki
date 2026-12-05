@@ -18,9 +18,9 @@ commands to a server. What that means for you depends on how you run Recyclarr:
   `docker exec recyclarr recyclarr sync`. See [Docker: Persistent Server](#docker-server) for a v8
   compose file and its v9 equivalent.
 - **Without Docker:** You run `recyclarr sync` and other commands the same way. If you have not set
-  up a server, each command starts a temporary server in the background, uses it, and stops it when
+  up a server, each command starts an ephemeral server in the background, uses it, and stops it when
   the command ends. You do not need to set anything up, but `recyclarr-server` must stay in the same
-  directory as `recyclarr`. See [Temporary Server][temporary] and
+  directory as `recyclarr`. See [Ephemeral Server][ephemeral] and
   [CLI: Server Executable Required](#server-executable).
 
 Your configuration files keep working: the YAML format of `recyclarr.yml` and the files in `configs`
@@ -336,8 +336,8 @@ to notice and adjust your config if needed.
 [http-api]: ../installation/docker.mdx#http-api
 [dev-builds]: ../installation/docker.mdx#dev-builds
 [docker-api-key]: ../installation/docker.mdx#api-key
-[client-server]: ../../reference/client-server.mdx
-[temporary]: ../../reference/client-server.mdx#temporary
+[client-server]: ../../reference/server/running.mdx
+[ephemeral]: ../../reference/server/running.mdx#ephemeral
 [default-yaml]: ../file-structure.mdx#default-yaml
 [config-create]: ../../cli/config/config-create.mdx
 [migrations]: ../troubleshooting/migrations.mdx
@@ -347,5 +347,5 @@ to notice and adjust your config if needed.
 [file-structure]: ../file-structure.mdx
 [logging-format]: ../../reference/settings/server.mdx#logging-format
 [logging-files]: ../../reference/settings/server.mdx#logging-files
-[config-changes]: ../../reference/client-server.mdx#config-changes
+[config-changes]: ../../reference/server/running.mdx#config-changes
 [helm-storage]: ../installation/kubernetes.mdx#storage

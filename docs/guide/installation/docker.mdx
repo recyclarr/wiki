@@ -335,7 +335,7 @@ The scheduler can also start syncs through the [HTTP API](#http-api) instead.
 
 The image includes the `recyclarr` CLI. Run it with `docker exec` while the container is running.
 The CLI sends each command to the server in the same container, so the server must be running. See
-[Client and Server][client-server] for how the CLI and server work together.
+[Running the Server][running] for how the CLI and server work together.
 
 Using Docker Compose:
 
@@ -473,14 +473,14 @@ services:
 [env-data]: ../../reference/env-vars.mdx#data-dir
 [env-state]: ../../reference/env-vars.mdx#state-dir
 [schedule]: ../../reference/settings/server.mdx#schedule
-[client-server]: ../../reference/client-server.mdx
+[running]: ../../reference/server/running.mdx
 [schedule-cron]: ../../reference/settings/server.mdx#schedule-cron
 [cli]: ../../cli/index.mdx
 [api]: /api
-[api-key]: ../../reference/client-server.mdx#api-key
+[api-key]: ../../reference/server/security.mdx#api-key
 [cli-settings]: ../../reference/cli-settings.mdx
 [monitoring]: ../../reference/monitoring.mdx
-[client-server-changes]: ../../reference/client-server.mdx#config-changes
+[client-server-changes]: ../../reference/server/running.mdx#config-changes
 [compose-secrets]: https://docs.docker.com/compose/how-tos/use-secrets/
-[network-security]: ../../reference/client-server.mdx#network-security
+[network-security]: ../../reference/server/security.mdx#network-security
 [helm-dev]: ./kubernetes.mdx#dev-chart

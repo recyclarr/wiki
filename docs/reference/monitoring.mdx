@@ -20,7 +20,7 @@ Set the port with [`server.management.port`][management-port]. It does not follo
 image always uses `7983` inside the container. The management port listens on the same address as
 the API port ([`server.bind_address`][bind-address]).
 
-A [temporary server][temporary], started by a CLI command, opens no management port.
+An [ephemeral server][ephemeral], started by a CLI command, opens no management port.
 
 ## Health Probes {/*#probes*/}
 
@@ -61,7 +61,7 @@ the container runtime or journald. Every server also writes log files by default
 
 When the `OTEL_EXPORTER_OTLP_ENDPOINT` environment variable is set, the server exports traces,
 metrics, and logs to that address over OTLP (the OpenTelemetry protocol). This works for any server,
-including a temporary one, as long as the variable is in its environment. Without it, the server
+including an ephemeral one, as long as the variable is in its environment. Without it, the server
 sends no telemetry anywhere; `/metrics` still works.
 
 Configure the export with the [standard OpenTelemetry environment variables][otel-env]. Recyclarr
@@ -79,11 +79,11 @@ The export includes the same metrics as `/metrics`. Each sync job is its own tra
 an API request, including one from a CLI command, links to the trace of that request. Scheduled jobs
 have no link. Health probes and metric scrapes produce no traces.
 
-[persistent]: ./client-server.mdx#persistent
-[temporary]: ./client-server.mdx#temporary
+[persistent]: ./server/running.mdx#persistent
+[ephemeral]: ./server/running.mdx#ephemeral
 [api-ref]: /api
-[api-docs]: ./client-server.mdx#api-reference
-[job-status]: ./client-server.mdx#jobs
+[api-docs]: ./server/api.mdx#api-reference
+[job-status]: ./server/api.mdx#jobs
 [port]: ./settings/server.mdx#port
 [bind-address]: ./settings/server.mdx#bind-address
 [management-port]: ./settings/server.mdx#management-port

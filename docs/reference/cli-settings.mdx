@@ -15,15 +15,15 @@ CLI settings are specified in an optional file named `cli.yml` in your
 [configuration directory][config-dir]. Only the `recyclarr` CLI reads this file; the server reads
 [`settings.yml`][settings] instead.
 
-Without this file, each CLI command starts a temporary server of its own. See
-[Client and Server][client-server] for how the CLI and server work together.
+Without this file, each CLI command starts an ephemeral server of its own. See
+[Running the Server][running] for how the CLI and server work together.
 
 The file accepts only the settings on this page. Any other key is an error, and the CLI command
 stops without running.
 
 ## `server.base_url` {/*#base-url*/}
 
-**Optional.** *Default: Each command starts a temporary server*
+**Optional.** *Default: Each command starts an ephemeral server*
 
 The address of a running Recyclarr server, such as one started with [`recyclarr serve`][serve]. When
 set, CLI commands send their work to this server instead of starting their own. The value must be an
@@ -41,7 +41,7 @@ The [server API key][api-key] that CLI commands send to the server at `server.ba
 match the API key of that server. Required when `server.base_url` is set, unless an environment
 variable provides the key: without a key, the server rejects every command with an API key error.
 
-The CLI ignores this setting when `server.base_url` is not set, because it gives each temporary
+The CLI ignores this setting when `server.base_url` is not set, because it gives each ephemeral
 server a one-time key of its own.
 
 The [`RECYCLARR_API_KEY`][env-api-key] and [`RECYCLARR_API_KEY_FILE`][env-api-key-file] environment
@@ -50,9 +50,9 @@ reads those same variables, so the CLI in the container uses the container's key
 
 [config-dir]: ../guide/file-structure.mdx#config-directory
 [settings]: ./settings/index.mdx
-[client-server]: ./client-server.mdx
+[running]: ./server/running.mdx
 [serve]: ../cli/serve.mdx
 [env-server-url]: ./env-vars.mdx#server-url
-[api-key]: ./client-server.mdx#api-key
+[api-key]: ./server/security.mdx#api-key
 [env-api-key]: ./env-vars.mdx#api-key
 [env-api-key-file]: ./env-vars.mdx#api-key-file

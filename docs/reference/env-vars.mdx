@@ -81,8 +81,8 @@ The Docker image sets this variable so that `docker exec` commands use the conta
 The [server API key][api-key]. Both programs read it:
 
 - **The server** requires a key of at least 32 characters from this variable or from
-  [`RECYCLARR_API_KEY_FILE`](#api-key-file), and does not start without one. A temporary server gets
-  a one-time key from the CLI instead, so you only set this for a persistent server.
+  [`RECYCLARR_API_KEY_FILE`](#api-key-file), and does not start without one. An ephemeral server
+  gets a one-time key from the CLI instead, so you only set this for a persistent server.
 - **The CLI** sends it to the server at `server.base_url`. When set to a non-empty value, it
   overrides [`server.api_key`][cli-api-key] in `cli.yml`.
 
@@ -135,6 +135,6 @@ See [no-color.org](https://no-color.org/) for more information about this standa
 [statedir]: ../guide/file-structure.mdx#state-directory
 [migrations]: ../guide/troubleshooting/migrations.mdx
 [base-url]: ./cli-settings.mdx#base-url
-[api-key]: ./client-server.mdx#api-key
+[api-key]: ./server/security.mdx#api-key
 [cli-api-key]: ./cli-settings.mdx#api-key
 [otel]: ./monitoring.mdx#opentelemetry

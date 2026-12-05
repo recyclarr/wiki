@@ -120,7 +120,7 @@ Then run commands from a normal PowerShell window:
 & "C:\Program Files\Recyclarr\recyclarr.exe" sync
 ```
 
-Without `cli.yml`, each command starts its own [temporary server][temporary] and does not use the
+Without `cli.yml`, each command starts its own [ephemeral server][ephemeral] and does not use the
 service. The server listens on port `7982` on the local machine only. To change this, see the
 [`server` settings][server-settings].
 
@@ -161,8 +161,8 @@ configuration.
 [getting-started]: ../../getting-started.mdx
 [file-structure]: ../../file-structure.mdx
 [env-config]: ../../../reference/env-vars.mdx#config-dir
-[api-key]: ../../../reference/client-server.mdx#api-key
+[api-key]: ../../../reference/server/security.mdx#api-key
 [cli-settings]: ../../../reference/cli-settings.mdx
-[temporary]: ../../../reference/client-server.mdx#temporary
-[config-changes]: ../../../reference/client-server.mdx#config-changes
+[ephemeral]: ../../../reference/server/running.mdx#ephemeral
+[config-changes]: ../../../reference/server/running.mdx#config-changes
 [server-settings]: ../../../reference/settings/server.mdx

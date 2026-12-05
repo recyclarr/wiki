@@ -23,7 +23,7 @@ The `server` section configures the [persistent Recyclarr server][persistent], w
 when you start `recyclarr serve` or the Docker image. The server listens for HTTP requests from the
 CLI and other clients, and it runs syncs on a built-in schedule.
 
-[persistent]: ../client-server.mdx#persistent
+[persistent]: ../server/running.mdx#persistent
 
 The server reads `settings.yml` once at startup. Restart the server after changing these settings.
 
@@ -51,7 +51,7 @@ The Docker image ignores this setting and always listens on all interfaces insid
 
 Controls the management port, a separate port that serves health probes and Prometheus metrics
 without an API key. The server never serves these endpoints on the API port. Only a persistent
-server opens a management port; the temporary server started by a CLI command does not. See
+server opens a management port; the ephemeral server started by a CLI command does not. See
 [Monitoring][monitoring] for the endpoints and how to use them.
 
 ### `port` {/*#management-port*/}
@@ -96,7 +96,7 @@ that format everywhere:
   The event's own properties follow as more keys.
 - `text`: human-readable lines.
 
-The temporary server started by a CLI command ignores this setting. It writes only errors to its
+The ephemeral server started by a CLI command ignores this setting. It writes only errors to its
 console, and the rest goes to log files when [`files`](#logging-files) is on.
 
 ### `files` {/*#logging-files*/}
@@ -116,7 +116,7 @@ files, for example in Kubernetes.
 
 The number of whole minutes a sync job may run before the server cancels it. The minimum is `1`; a
 lower value fails settings validation and the server does not start. This applies to the persistent
-server and to the temporary server started by a CLI command.
+server and to the ephemeral server started by a CLI command.
 
 Because the server runs one sync job at a time, this limit keeps a stuck sync from holding up every
 job and scheduled sync behind it. A sync that runs past the limit stops, and the next job in the
@@ -141,7 +141,7 @@ server:
 **Optional.**
 
 Controls the built-in sync schedule. Each scheduled sync covers every configured Sonarr and Radarr
-instance. The schedule does nothing when the CLI starts its own temporary server.
+instance. The schedule does nothing when the CLI starts its own ephemeral server.
 
 Only one sync runs at a time. If a sync is already queued or running when a scheduled time arrives,
 the server skips that scheduled sync and records it as skipped. The server does not run syncs it

@@ -3,6 +3,10 @@
 # Format: [old-path] [new-path] [status-code]
 # Redirects are grouped by date (newest first). Add new redirects at the top with a date comment.
 
+# 2026-12-05: client-server reference split into the reference/server/ section
+/reference/client-server /reference/server/running/ 301
+/reference/client-server/ /reference/server/running/ 301
+
 # 2026-10-11: config list local command removed (server loads every config file)
 /cli/config/local /guide/upgrade-guide/v9.0#config-commands-removed 301
 /cli/config/local/ /guide/upgrade-guide/v9.0#config-commands-removed 301
