@@ -113,8 +113,8 @@ a restart. Follow its log until it shows `Configuration changed and was reloaded
 docker compose logs -f recyclarr
 ```
 
-If the log shows errors instead, fix them in your file and save it again. Recyclarr now syncs
-automatically once a day. To run your first sync right away:
+If the log shows errors before that line, fix them in your file and save it again. Recyclarr now
+syncs automatically once a day. To run your first sync right away:
 
 ```bash
 docker exec recyclarr recyclarr sync

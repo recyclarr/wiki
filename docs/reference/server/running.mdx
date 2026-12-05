@@ -11,10 +11,11 @@ Recyclarr has two programs:
 - **The CLI** (`recyclarr`) is a client. Each [command][cli] sends a request to a server and shows
   the result. Other programs can send the same requests through the [HTTP API][api].
 
-The server reads your YAML configuration and `settings.yml` when it starts. If either is not valid,
-the server does not start. A persistent server applies later edits to your YAML configuration on its
-own, but needs a restart for changes to `settings.yml`. See
-[Configuration Changes](#config-changes).
+The server reads your YAML configuration and `settings.yml` when it starts. If `settings.yml` is not
+valid, the server does not start. A problem with one of your instances does not stop it: the server
+[leaves that instance out][instance-checks] and starts with the others. A persistent server applies
+later edits to your YAML configuration on its own, but needs a restart for changes to
+`settings.yml`. See [Configuration Changes](#config-changes).
 
 `recyclarr-server --help` lists the command-line options the server accepts, and `--version` prints
 its version. Any other argument stops the server from starting. Set directories, the API key, and
@@ -32,7 +33,8 @@ A persistent server:
 - Writes its log to the console and to [log files][log-files] in `logs/server/` in the
   [data directory][data-dir].
 - Serves health probes and metrics on a separate [management port][monitoring].
-- Keeps its sync jobs in `server.db` in the [state directory][state-dir].
+- Keeps its sync jobs and [API instances][api-instances] in `server.db` in the
+  [state directory][state-dir].
 - Serves the [web UI][web-ui], where people sign in with a username and password.
 
 A persistent server needs an [API key][api-key] and does not start without one.
@@ -46,7 +48,8 @@ variable for you.
 If no server address is set, each CLI command starts its own ephemeral server. The ephemeral server
 listens only on the local machine, handles that one command, and stops when the command ends. It
 does not run the built-in schedule, opens no management port, offers no web UI sign-in, and does not
-keep its jobs after it stops. It writes log files to `logs/server/` in the
+keep its jobs after it stops. It syncs only the instances in your YAML files, never
+[API instances][api-instances]. It writes log files to `logs/server/` in the
 [data directory][data-dir] and sends notifications. It downloads guide data only when its cached
 copy is [out of date][provider-updates], so most commands start without network access.
 
@@ -70,18 +73,15 @@ these files with the previous check:
 Creating, deleting, or editing any of these files counts as a change. When the server finds one, it
 loads the configuration again:
 
-- If the new configuration is valid, the server logs `Configuration changed and was reloaded`, and
-  the next sync uses it. A sync that is already running finishes with the configuration it started
-  with.
-- If the new configuration is not valid, the server logs its errors once, followed by
-  `Configuration changed but is invalid`. It keeps syncing with the previous configuration and does
-  not try again until you change the files again. Until then, the errors stay in the
-  [server diagnostics][diagnostics].
+- The server [checks each instance][instance-checks] and logs
+  `Configuration changed and was reloaded`. The next sync uses every instance that passed. A sync
+  that is already running finishes with the configuration it started with.
+- The server logs each new problem once, before that line. It does not check the files again until
+  you change them again. Until you fix a problem, it stays in the [server diagnostics][diagnostics].
 - If a sync or another request that reads guide data is running during a check, the server leaves
   your edit for the next check where none is running.
 
-Changes to `settings.yml` and to environment variables need a restart. An invalid configuration
-still stops the server when it starts.
+Changes to `settings.yml` and to environment variables need a restart.
 
 An [ephemeral server](#ephemeral) reads your configuration fresh for each command, so edits always
 apply to the next command.
@@ -107,3 +107,5 @@ apply to the next command.
 [include-config]: ../configuration/include.mdx#config
 [file-tag]: ../configuration/value-substitution.mdx#files
 [diagnostics]: ./api.mdx#diagnostics
+[instance-checks]: ./instances.mdx#instance-checks
+[api-instances]: ./instances.mdx#api-instances
