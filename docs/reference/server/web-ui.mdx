@@ -19,8 +19,9 @@ The UI requires you to [sign in][sign-in]. Until you set a username and password
 tells you how.
 
 Each page has its own URL, so you can bookmark a page or open it in a new tab. `/` takes you to
-`/instances`. When you open a page without being signed in, the browser goes to `/sign-in` and
-returns to that page after you sign in.
+`/overview`. When you open a page without being signed in, the browser goes to `/sign-in` and
+returns to that page after you sign in. If you sign in from `/sign-in` itself, you go to
+`/overview`.
 
 The UI must be at the root of its host. You can put a reverse proxy in front of the server for TLS
 (see [Network Security][network-security]), but serving the UI under a path such as
