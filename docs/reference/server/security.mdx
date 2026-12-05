@@ -65,8 +65,8 @@ A persistent server can let people sign in to the web UI with a username and pas
 in [environment variables][env-sign-in]. Only browsers use this sign-in. The CLI, scripts, and
 schedulers keep sending the [API key](#api-key), and the sign-in page does not accept the API key.
 
-If you have not set a username and password, the server still starts, and the sign-in page says that
-sign-in is not set up. An [ephemeral server][ephemeral] offers no sign-in.
+If you have not set a username and password, the server still starts, but nobody can sign in. An
+[ephemeral server][ephemeral] offers no sign-in.
 
 ### Sessions {/*#sessions*/}
 
@@ -86,9 +86,9 @@ A session ends when one of these happens:
 
 The server counts failed sign-ins from all clients together. After 10 failures within one minute, it
 refuses every sign-in attempt, including ones with the right password, until the oldest of those
-failures is a minute old. The sign-in page shows **Too many failed sign-ins**, and the API responds
-with `429 Too Many Requests` and a `Retry-After` header that gives the seconds to wait. The server
-logs each failure as a warning with the username that was tried.
+failures is a minute old. The API responds with `429 Too Many Requests` and a `Retry-After` header
+that gives the seconds to wait. The server logs each failure as a warning with the username that was
+tried.
 
 Because the limit applies to everyone, anyone who can reach the server can keep you from signing in
 by failing over and over. Limit which clients can reach the API port; see
