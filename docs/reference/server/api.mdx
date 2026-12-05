@@ -43,8 +43,8 @@ does not run them again.
 ## Server Diagnostics {/*#diagnostics*/}
 
 Server diagnostics are problems the server has right now that you need to fix, such as a deprecated
-setting or a configuration edit it could not use. The server logs each problem when it finds it, and
-also keeps it in a list until the problem is gone. You see this list in three places:
+setting or an instance it had to leave out of syncs. The server logs each problem when it finds it,
+and also keeps it in a list until the problem is gone. You see this list in three places:
 
 - **Notifications**: Every [sync notification][notifications] has a **Server** section with the
   current diagnostics. While the list is not empty, the server sends a notification after every
@@ -54,18 +54,20 @@ also keeps it in a list until the problem is gone. You see this list in three pl
   server cannot return the list, the command shows its results without it.
 - **HTTP API**: `GET /api/v1/diagnostics` returns the list.
 
-| Code                           | Severity  | Cause                                                                                                                    | Goes away when                                              |
-| ------------------------------ | --------- | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
-| `environmentVariableRemoved`   | `warning` | A Recyclarr 8 Docker variable such as `CRON_SCHEDULE` is still set                                                       | You remove the variable and restart the server              |
-| `settingDeprecated`            | `warning` | `settings.yml` uses a deprecated setting                                                                                 | You remove the setting and restart the server               |
-| `configPropertyDeprecated`     | `warning` | A configuration file uses a deprecated property                                                                          | The server loads your configuration without it              |
-| `configEditRejected`           | `error`   | An edit to your configuration is not valid, so the server syncs with the [previous configuration][config-changes]        | The server loads a valid edit, or you change the files back |
-| `guideUpdateRejected`          | `warning` | New guide data made your configuration invalid, so the server went back to the [last data that worked][provider-updates] | A later guide data update leaves your configuration valid   |
-| `resourceProviderUpdateFailed` | `warning` | A resource provider could not be downloaded, so syncs use its cached copy                                                | The next download of that provider succeeds                 |
+| Code                           | Severity  | Cause                                                                                                                                            | Goes away when                                                |
+| ------------------------------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| `environmentVariableRemoved`   | `warning` | A Recyclarr 8 Docker variable such as `CRON_SCHEDULE` is still set                                                                               | You remove the variable and restart the server                |
+| `settingDeprecated`            | `warning` | `settings.yml` uses a deprecated setting                                                                                                         | You remove the setting and restart the server                 |
+| `configPropertyDeprecated`     | `warning` | A configuration file uses a deprecated property                                                                                                  | The server loads your configuration without it                |
+| `instanceLeftOut`              | `error`   | An instance has errors and no earlier working version, so syncs [leave it out][instance-checks]                                                  | You fix or remove the instance                                |
+| `instanceChangeRejected`       | `error`   | The latest change to an instance has errors, so syncs use its [last working settings][instance-checks]                                           | You fix the change, or undo it                                |
+| `configFileUnreadable`         | `error`   | A YAML configuration file cannot be read, so its instances keep their [last working settings][instance-checks]                                   | You fix the file                                              |
+| `guideUpdateRejected`          | `warning` | New data from a resource provider made an instance invalid, so the server went back to [that provider's last data that worked][provider-updates] | A later update from that provider leaves every instance valid |
+| `resourceProviderUpdateFailed` | `warning` | A resource provider could not be downloaded, so syncs use its cached copy                                                                        | The next download of that provider succeeds                   |
 
 The server reads `settings.yml` and environment variables only when it starts, so those problems
-last until a restart. It checks your configuration each time it loads it, such as at startup and
-after you edit it.
+last until a restart. It [checks your instances][instance-checks] at startup, after you edit your
+YAML files, and on each change to an API instance.
 
 The API returns errors first. Each diagnostic has an `id` that stays the same while the problem
 lasts, a `code` from the table above, a `severity`, a `message`, and a `data` object. The
@@ -94,5 +96,5 @@ updates that provider, up to one hour after the restart.
 [sync-timeout]: ../settings/server.mdx#sync-timeout
 [notifications]: ../settings/notifications.mdx
 [sync]: ../../cli/sync.mdx
-[config-changes]: ./running.mdx#config-changes
+[instance-checks]: ./instances.mdx#instance-checks
 [provider-updates]: ../settings/resource-providers/index.mdx#updates

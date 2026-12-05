@@ -21,10 +21,12 @@ configuration. See [Configuration Changes][config-changes].
 
 The command exits with code `1` when the sync fails outright or the CLI cannot start the job.
 Otherwise it exits with code `0`, including when the sync was partial (some items synced and some
-did not).
+did not) and when the server [left out][instance-checks] other instances because of errors.
 
 [behavior]: ../guide/sync-behavior.mdx
 [config-changes]: ../reference/server/running.mdx#config-changes
+[instance-checks]: ../reference/server/instances.mdx#instance-checks
+[api-instances]: ../reference/server/instances.mdx#api-instances
 
 ## Arguments {/*#arguments*/}
 
@@ -68,8 +70,8 @@ value. A line after the last instance totals the changes across all instances.
 ### `-i|--instance` {/*#instance*/}
 
 One or more instance names to sync. Instance names are the names you give each of your instances in
-your YAML configuration files. In the example `recyclarr.yml` below, `movies` and `series` are
-instance names:
+your YAML configuration files, or the names of [API instances][api-instances]. In the example
+`recyclarr.yml` below, `movies` and `series` are instance names:
 
 ```yml
 radarr:
@@ -89,6 +91,15 @@ specific service to sync, such as `radarr`, then the `--instance` option will on
 for that specific service type (in this example, it will only look at Radarr instances).
 
 :::
+
+If you name an instance that the server has [left out of syncs][instance-checks] because of errors,
+the command starts no sync, prints that instance's errors, and exits with code `1`:
+
+```txt
+Error: The sync request names instances that are left out of syncs
+  Instance movies has errors:
+    api_key must be set
+```
 
 #### Command Line Examples {/*#command-line-examples-2*/}
 

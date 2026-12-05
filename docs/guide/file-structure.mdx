@@ -67,7 +67,8 @@ By default, this is the `state` directory inside the configuration directory. Ov
 ```
 
 - `radarr/`, `sonarr/`: [Sync state][state] for each instance.
-- `server.db`: Sync job history kept by a [persistent server][persistent].
+- `server.db`: Sync job history and [API instances][api-instances] kept by a
+  [persistent server][persistent].
 
 ## Data Directory {/*#data-directory*/}
 
@@ -141,3 +142,4 @@ import IncludeDirectory from '@site/src/partials/_include-templates-dir.mdx'
 [settings]: ../reference/settings/index.mdx
 [cli-settings]: ../reference/cli-settings.mdx
 [persistent]: ../reference/server/running.mdx#persistent
+[api-instances]: ../reference/server/instances.mdx#api-instances

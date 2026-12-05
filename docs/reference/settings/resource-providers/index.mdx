@@ -80,9 +80,10 @@ The server downloads git providers when it starts and keeps them current while i
   tries that provider again. If a provider has no cached copy yet and its first download fails, the
   server does not start.
 - When a download brings new commits, the server reads your configuration again against the new
-  data. A download that finds nothing new changes nothing. If new data makes your configuration
-  invalid, for example because an [include][include] it uses was removed, the server logs a warning,
-  goes back to the last data that worked, and keeps running.
+  data. A download that finds nothing new changes nothing. If new data makes an instance invalid,
+  for example because an [include][include] it uses was removed, the server logs a warning, goes
+  back to that provider's last data that worked, and keeps running. Each provider's update is
+  checked on its own, so updates from other providers still apply.
 - A failed download and a held-back update each stay in the [server diagnostics][diagnostics] until
   a later download fixes them.
 - Syncs and other requests always see one consistent copy of the data. An update never changes files

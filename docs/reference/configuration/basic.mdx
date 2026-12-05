@@ -29,7 +29,8 @@ A custom name used to identify this particular instance. This name must meet the
 requirements:
 
 - Must contain only numbers, letters, and underscores (`_`).
-- Must be unique across all other instances in your YAML config.
+- Must be unique across all other instances, ignoring case. This includes [API instances][instances]
+  added through the server's API.
 
 The purpose of the name is to be human readable and self-documenting. It is used in different ways:
 
@@ -41,7 +42,8 @@ The purpose of the name is to be human readable and self-documenting. It is used
 **Required.**
 
 The base URL of your instance. Basically this is the URL you bookmark to get to the front page. Must
-begin with `http` or `https`.
+begin with `http` or `https`. Two instances cannot share a base URL; see [Instances][instances] for
+how the server compares them.
 
 :::tip
 
@@ -77,3 +79,4 @@ This property can be implicitly set via secrets if you follow a naming conventio
 :::
 
 [impliciturlkey]: ./value-substitution.mdx#implicit-url-key
+[instances]: ../server/instances.mdx
