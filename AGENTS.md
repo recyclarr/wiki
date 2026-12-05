@@ -58,6 +58,19 @@ parent package keeps the version it requires.
 - Conceptual API prose (overview, job lifecycle, CLI and schedule relationship, authentication) goes
   in hand-written wiki pages.
 
+## Web UI
+
+Document only what the web UI cannot tell its user, on every page type: how to reach it and its
+address rules, sign-in, sessions, reverse proxies, security, and server behavior the UI only
+displays (such as how many finished syncs the server keeps, or what an instance status means for
+future syncs).
+
+- MUST NOT describe layout, controls, badges, ordering, open and close behavior, or what any part of
+  a screen shows, even when a caller supplies a full description of the screen. Users learn a screen
+  by looking at it, and each UI change makes such text wrong without notice.
+- When a screen seems to need explaining, report it to the caller as a UI gap instead of documenting
+  it.
+
 ## Prose Edits
 
 MUST load the `humanizer` skill before writing or editing prose in any `docs/**` file (guide,
@@ -117,7 +130,8 @@ The site uses three documentation types aligned to the Divio system:
 - `docs/reference/` (reference): Technical descriptions. Terse, structured around configuration
 - `docs/cli/` (reference): CLI command documentation. Mirrors `--help` output structure
 
-Never mix types: tutorials teach concepts progressively; reference docs describe exhaustively.
+Never mix types: tutorials teach concepts progressively; reference docs describe exhaustively,
+within the [Web UI](#web-ui) limit.
 
 ### Reference Documentation Completeness
 
