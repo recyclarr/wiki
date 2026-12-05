@@ -33,7 +33,7 @@ A persistent server:
   [data directory][data-dir].
 - Serves health probes and metrics on a separate [management port][monitoring].
 - Keeps its sync jobs in `server.db` in the [state directory][state-dir].
-- Can let people [sign in to the web UI][sign-in] with a username and password.
+- Serves the [web UI][web-ui], where people sign in with a username and password.
 
 A persistent server needs an [API key][api-key] and does not start without one.
 
@@ -99,7 +99,7 @@ apply to the next command.
 [state-dir]: ../../guide/file-structure.mdx#state-directory
 [monitoring]: ../monitoring.mdx
 [api-key]: ./security.mdx#api-key
-[sign-in]: ./security.mdx#sign-in
+[web-ui]: ./web-ui.mdx
 [base-url]: ../cli-settings.mdx#base-url
 [env-vars]: ../env-vars.mdx
 [env-server-url]: ../env-vars.mdx#server-url

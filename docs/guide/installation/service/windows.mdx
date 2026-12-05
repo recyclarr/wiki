@@ -124,6 +124,14 @@ Without `cli.yml`, each command starts its own [ephemeral server][ephemeral] and
 service. The server listens on port `7982` on the local machine only. To change this, see the
 [`server` settings][server-settings].
 
+## Open the Web UI {/*#web-ui*/}
+
+To open the [web UI][web-ui], go to `http://localhost:7982/` in a browser on this computer. To reach
+it from another machine, change [`bind_address`][bind-address] first.
+
+Signing in needs a username and password, which the service reads from the
+[sign-in variables][env-sign-in].
+
 ## Configuration Changes {/*#config-changes*/}
 
 The server checks your YAML configuration once a minute and applies edits without a restart. See
@@ -166,3 +174,6 @@ configuration.
 [ephemeral]: ../../../reference/server/running.mdx#ephemeral
 [config-changes]: ../../../reference/server/running.mdx#config-changes
 [server-settings]: ../../../reference/settings/server.mdx
+[bind-address]: ../../../reference/settings/server.mdx#bind-address
+[web-ui]: ../../../reference/server/web-ui.mdx
+[env-sign-in]: ../../../reference/env-vars.mdx#sign-in

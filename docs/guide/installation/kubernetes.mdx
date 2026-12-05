@@ -301,13 +301,15 @@ The chart creates a Service with two ports:
 
 | Port   | Name         | Serves                                             |
 | ------ | ------------ | -------------------------------------------------- |
-| `7982` | `http`       | The [HTTP API][api]                                |
+| `7982` | `http`       | The [HTTP API][api] and the [web UI][web-ui]       |
 | `7983` | `management` | Health probes (`/livez`, `/readyz`) and `/metrics` |
 
-The chart creates no Ingress or HTTPRoute. The API is meant for clients inside the cluster, such as
-the CLI in the pod or your own scripts. Change the API port on the Service with `service.port` (any
-port except `7983`, which the management port uses), the Service type with `service.type`, and add
-annotations, for example for a LoadBalancer implementation, with `service.annotations`. See
+The chart creates no Ingress or HTTPRoute. Clients inside the cluster, such as the CLI in the pod or
+your own scripts, reach the API through the Service. To open the web UI from outside the cluster,
+route a host name to this port with your own Ingress or HTTPRoute; see [Web UI][web-ui] for what the
+UI requires. Change the API port on the Service with `service.port` (any port except `7983`, which
+the management port uses), the Service type with `service.type`, and add annotations, for example
+for a LoadBalancer implementation, with `service.annotations`. See
 [Network Security][network-security] before you expose the API outside the cluster.
 
 The pod has startup, liveness, and readiness probes on the management port. To have the Prometheus
@@ -447,6 +449,7 @@ changes the pod spec, so the pod rolls onto that build. Dev chart versions follo
 [logging-files]: ../../reference/settings/server.mdx#logging-files
 [api]: /api
 [network-security]: ../../reference/server/security.mdx#network-security
+[web-ui]: ../../reference/server/web-ui.mdx
 [monitoring]: ../../reference/monitoring.mdx
 [otel]: ../../reference/monitoring.mdx#opentelemetry
 [dev-builds]: ./docker.mdx#dev-builds
