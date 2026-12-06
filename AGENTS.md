@@ -52,11 +52,19 @@ parent package keeps the version it requires.
 
 ## API Reference
 
-- `@scalar/docusaurus` renders the spec that Recyclarr publishes to `schemas.recyclarr.dev` at
-  `/api`: `next/` for `next` builds, `latest/` otherwise. Fix reference text (operations,
-  parameters, schemas) in the recyclarr server code.
-- Conceptual API prose (overview, job lifecycle, CLI and schedule relationship, authentication) goes
-  in hand-written wiki pages.
+`@scalar/docusaurus` renders the spec that Recyclarr publishes to `schemas.recyclarr.dev` at `/api`:
+`next/` for `next` builds, `latest/` otherwise. The spec is the only API reference; fix its text
+(operations, parameters, schemas) in the recyclarr server code.
+
+- MUST NOT write API contract details in `docs/**`: routes, methods, request or response fields,
+  status codes, headers, error codes, example bodies, or request examples. Each server change makes
+  such text wrong without notice. Link to `/api` instead.
+- Link to `/api` itself, never to an operation anchor (`/api#...`). Scalar builds anchors in the
+  browser, so `yarn build` cannot check them; name the spec section in prose instead.
+- Document server behavior that holds whatever the client: job lifecycle, what a diagnostic means
+  and when it clears, validation outcomes, and API key setup.
+- When the spec lacks something a page needs, report it to the caller as a spec gap instead of
+  documenting it.
 
 ## Web UI
 
