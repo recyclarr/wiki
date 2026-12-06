@@ -27,6 +27,7 @@ did not) and when the server [left out][instance-checks] other instances because
 [config-changes]: ../reference/server/running.mdx#config-changes
 [instance-checks]: ../reference/server/instances.mdx#instance-checks
 [api-instances]: ../reference/server/instances.mdx#api-instances
+[enabled]: ../reference/configuration/basic.mdx#enabled
 
 ## Arguments {/*#arguments*/}
 
@@ -91,6 +92,9 @@ specific service to sync, such as `radarr`, then the `--instance` option will on
 for that specific service type (in this example, it will only look at Radarr instances).
 
 :::
+
+Without this option, the command skips [disabled instances][enabled]. A named instance syncs even
+when it is disabled.
 
 If you name an instance that the server has [left out of syncs][instance-checks] because of errors,
 the command starts no sync, prints that instance's errors, and exits with code `1`:

@@ -140,13 +140,13 @@ server:
 
 **Optional.**
 
-Controls the built-in sync schedule. Each scheduled sync covers every configured Sonarr and Radarr
-instance. The schedule does nothing when the CLI starts its own ephemeral server.
+Controls the built-in sync schedule. Each scheduled sync covers every [enabled][instance-enabled]
+Sonarr and Radarr instance. The schedule does nothing when the CLI starts its own ephemeral server.
 
 Only one sync runs at a time. If a sync is already queued or running when a scheduled time arrives,
 the server skips that scheduled sync and records it as skipped. The server does not run syncs it
 missed while it was stopped; it waits for the next scheduled time. When no instances are configured,
-the server logs a warning and does not run the scheduled sync.
+or none of them is enabled, the server logs a warning and does not run the scheduled sync.
 
 ### `enabled` {/*#schedule-enabled*/}
 
@@ -171,3 +171,4 @@ If the expression is not valid and the schedule is enabled, the server does not 
 [data-dir]: ../../guide/file-structure.mdx#data-directory
 [debug-logs]: ../../guide/troubleshooting/reporting-issues.mdx#obtaining-debug-logs
 [log-janitor]: ./log-janitor.mdx
+[instance-enabled]: ../configuration/basic.mdx#enabled

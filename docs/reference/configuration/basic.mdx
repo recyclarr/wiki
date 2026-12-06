@@ -12,6 +12,7 @@ service_type:
   instance_name:
     base_url: http://localhost:1234
     api_key: f7e74ba6c80046e39e076a27af5a8444
+    enabled: true
 ```
 
 ## `service_type` {/*#service-type*/}
@@ -78,5 +79,36 @@ This property can be implicitly set via secrets if you follow a naming conventio
 
 :::
 
+## `enabled` {/*#enabled*/}
+
+**Optional.** *Default: `true`*
+
+Set to `false` to keep an instance in your configuration without syncing it on a regular basis. A
+disabled instance is skipped by scheduled syncs and by any sync that names no instances, such as
+`recyclarr sync` or `recyclarr sync sonarr`. A sync that names the instance still runs it, so you
+can try a new instance with [`recyclarr sync --preview -i <name>`][sync-instance] before you turn it
+on.
+
+```yml
+sonarr:
+  series:
+    base_url: http://localhost:8989
+    api_key: f7e74ba6c80046e39e076a27af5a8444
+    enabled: false
+```
+
+The server still [checks][instance-checks] a disabled instance and reports its errors like any
+other. Its name and base URL also still count, so it clashes with any instance that shares them.
+
+A sync that names no instances fails when it finds no enabled instance, for example
+`recyclarr sync radarr` when every Radarr instance is disabled.
+
+This property is not allowed in [include files][include-unsupported]; set it in the instance itself.
+[API instances][api-instances] can be turned off the same way.
+
 [impliciturlkey]: ./value-substitution.mdx#implicit-url-key
 [instances]: ../server/instances.mdx
+[instance-checks]: ../server/instances.mdx#instance-checks
+[sync-instance]: ../../cli/sync.mdx#instance
+[include-unsupported]: ./include.mdx#merge-unsupported
+[api-instances]: ../server/instances.mdx#api-instances

@@ -51,8 +51,8 @@ describes each one:
 - `GET /api/v1/instances` lists every instance from both sources, with its source, the result of its
   [instance check](#instance-checks), and its last sync.
 - `POST /api/v1/instances` adds an API instance.
-- `PATCH /api/v1/instances/{name}` changes an API instance's name, base URL, or API key. To change
-  its service, delete it and add it again.
+- `PATCH /api/v1/instances/{name}` changes an API instance's name, base URL, API key, or whether it
+  is enabled. To change its service, delete it and add it again.
 - `DELETE /api/v1/instances/{name}` deletes an API instance.
 - `POST /api/v1/instances/test` connects to a Sonarr or Radarr instance the way a sync does and
   returns its version. It takes a service, a base URL, and an API key, so you can test settings
@@ -68,9 +68,12 @@ fails, the server rejects it with the errors and keeps everything as it was. An 
 applies to syncs right away, without waiting for the next configuration check. The server refuses to
 change or delete a YAML instance; edit its file instead.
 
-An API instance has only connection settings: a name, a service, a base URL, and an API key. It has
-no custom formats, quality profiles, or other sync settings yet, so syncing it changes nothing in
-its Sonarr or Radarr.
+An API instance has only connection settings (a name, a service, a base URL, and an API key) and
+whether it is enabled. It has no custom formats, quality profiles, or other sync settings yet, so
+syncing it changes nothing in its Sonarr or Radarr.
+
+A new API instance starts enabled. Turning one off has the same effect as [`enabled`][enabled] on a
+YAML instance, and a change that leaves out `enabled` keeps the stored value.
 
 The server never returns an API key. A change that leaves out the key keeps the stored one, and a
 test of a saved instance that leaves out the key uses the stored one. The database stores keys as
@@ -86,6 +89,7 @@ An [ephemeral server][ephemeral] cannot see API instances. If you add any, run a
 :::
 
 [basic]: ../configuration/basic.mdx
+[enabled]: ../configuration/basic.mdx#enabled
 [web-ui]: ./web-ui.mdx
 [api]: /api
 [diagnostics]: ./api.mdx#diagnostics
