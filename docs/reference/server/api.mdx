@@ -52,41 +52,22 @@ and also keeps it in a list until the problem is gone. You see this list in thre
 - **`recyclarr sync`**: The [sync command][sync] lists them under **Sync Diagnostics** after the
   results, and in the log output when you use `--log`. They do not change the exit code. If the
   server cannot return the list, the command shows its results without it.
-- **HTTP API**: `GET /api/v1/diagnostics` returns the list.
+- **HTTP API**: The Diagnostics section of the [API reference][api] describes the request.
 
-| Code                           | Severity  | Cause                                                                                                                                            | Goes away when                                                |
-| ------------------------------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
-| `environmentVariableRemoved`   | `warning` | A Recyclarr 8 Docker variable such as `CRON_SCHEDULE` is still set                                                                               | You remove the variable and restart the server                |
-| `settingDeprecated`            | `warning` | `settings.yml` uses a deprecated setting                                                                                                         | You remove the setting and restart the server                 |
-| `configPropertyDeprecated`     | `warning` | A configuration file uses a deprecated property                                                                                                  | The server loads your configuration without it                |
-| `instanceLeftOut`              | `error`   | An instance has errors and no earlier working version, so syncs [leave it out][instance-checks]                                                  | You fix or remove the instance                                |
-| `instanceChangeRejected`       | `error`   | The latest change to an instance has errors, so syncs use its [last working settings][instance-checks]                                           | You fix the change, or undo it                                |
-| `configFileUnreadable`         | `error`   | A YAML configuration file cannot be read, so its instances keep their [last working settings][instance-checks]                                   | You fix the file                                              |
-| `guideUpdateRejected`          | `warning` | New data from a resource provider made an instance invalid, so the server went back to [that provider's last data that worked][provider-updates] | A later update from that provider leaves every instance valid |
-| `resourceProviderUpdateFailed` | `warning` | A resource provider could not be downloaded, so syncs use its cached copy                                                                        | The next download of that provider succeeds                   |
+| Problem                                                                                                                                          | Severity  | Goes away when                                                |
+| ------------------------------------------------------------------------------------------------------------------------------------------------ | --------- | ------------------------------------------------------------- |
+| A Recyclarr 8 Docker variable such as `CRON_SCHEDULE` is still set                                                                               | `warning` | You remove the variable and restart the server                |
+| `settings.yml` uses a deprecated setting                                                                                                         | `warning` | You remove the setting and restart the server                 |
+| A configuration file uses a deprecated property                                                                                                  | `warning` | The server loads your configuration without it                |
+| An instance has errors and no earlier working version, so syncs [leave it out][instance-checks]                                                  | `error`   | You fix or remove the instance                                |
+| The latest change to an instance has errors, so syncs use its [last working settings][instance-checks]                                           | `error`   | You fix the change, or undo it                                |
+| A YAML configuration file cannot be read, so its instances keep their [last working settings][instance-checks]                                   | `error`   | You fix the file                                              |
+| New data from a resource provider made an instance invalid, so the server went back to [that provider's last data that worked][provider-updates] | `warning` | A later update from that provider leaves every instance valid |
+| A resource provider could not be downloaded, so syncs use its cached copy                                                                        | `warning` | The next download of that provider succeeds                   |
 
 The server reads `settings.yml` and environment variables only when it starts, so those problems
 last until a restart. It [checks your instances][instance-checks] at startup, after you edit your
 YAML files, and on each change to an API instance.
-
-The API returns errors first. Each diagnostic has an `id` that stays the same while the problem
-lasts, a `code` from the table above, a `severity`, a `message`, and a `data` object. The
-[API reference][api] lists the `data` fields for each code. Reading the list changes nothing, and
-the list is empty when the server has no problems:
-
-```json
-{
-  "diagnostics": [
-    {
-      "id": "environmentVariableRemoved:CRON_SCHEDULE",
-      "code": "environmentVariableRemoved",
-      "severity": "warning",
-      "message": "CRON_SCHEDULE is no longer used; set `server.schedule.cron` in settings.yml instead. See https://recyclarr.dev/guide/upgrade-guide/v9.0/#cron-schedule",
-      "data": { "variable": "CRON_SCHEDULE" }
-    }
-  ]
-}
-```
 
 The server keeps the list in memory and builds it again after a restart. Problems found at startup
 appear right away. A guide data update that was held back appears again the next time the server

@@ -24,17 +24,17 @@ keeps the other instances from syncing.
 
 - An instance that passes is used by the next sync.
 - An instance that fails and has no earlier working version is left out of syncs. This applies to a
-  new instance, and to every failing instance at startup. It is listed as an `instanceLeftOut`
-  [diagnostic][diagnostics] with its errors. Fix it, and the next check adds it back.
+  new instance, and to every failing instance at startup. The [server diagnostics][diagnostics] list
+  it with its errors. Fix it, and the next check adds it back.
 - An instance that worked before and fails after a change keeps syncing with its last working
-  settings. The rejected change is listed as `instanceChangeRejected`.
+  settings. The server diagnostics list the rejected change.
 - Each instance is judged alone, even when one edit changes several. If one save fixes one instance
   and breaks another, the fix applies, and only the broken instance keeps its old settings.
 - When two instances share a name or a base URL, the one that changed is rejected and the other
   keeps syncing. At startup nothing has changed yet, so both are left out.
 - A YAML file that cannot be read, for example because of a YAML syntax error, has no instances the
-  server can check. Its instances keep their last working settings, and one `configFileUnreadable`
-  diagnostic names the file. At startup, none of its instances load.
+  server can check. Its instances keep their last working settings, and one diagnostic names the
+  file. At startup, none of its instances load.
 
 For example, if one instance in your configuration has no `api_key`, the server still starts and
 syncs every other instance. The log and the server diagnostics show the problem:
@@ -45,39 +45,26 @@ Instance movies is left out of syncs until these errors are fixed: api_key must 
 
 ## API Instances {/*#api-instances*/}
 
-Manage API instances in the [web UI][web-ui], or with these requests. The [API reference][api]
-describes each one:
-
-- `GET /api/v1/instances` lists every instance from both sources, with its source, the result of its
-  [instance check](#instance-checks), and its last sync.
-- `POST /api/v1/instances` adds an API instance.
-- `PATCH /api/v1/instances/{name}` changes an API instance's name, base URL, API key, or whether it
-  is enabled. To change its service, delete it and add it again.
-- `DELETE /api/v1/instances/{name}` deletes an API instance.
-- `POST /api/v1/instances/test` connects to a Sonarr or Radarr instance the way a sync does and
-  returns its version. It takes a service, a base URL, and an API key, so you can test settings
-  before you save them.
-- `POST /api/v1/instances/{name}/test` tests a saved YAML or API instance the same way. A base URL
-  or API key in the request replaces the saved value for that test only, so you can test a new base
-  URL with the stored key.
-
-Neither test stores anything.
+Manage API instances in the [web UI][web-ui] or through the HTTP API. The Instances section of the
+[API reference][api] describes the requests.
 
 The server checks every instance with the change in place before it stores anything. If the change
 fails, the server rejects it with the errors and keeps everything as it was. An accepted change
 applies to syncs right away, without waiting for the next configuration check. The server refuses to
-change or delete a YAML instance; edit its file instead.
+change or delete a YAML instance; edit its file instead. To change an API instance's service, delete
+it and add it again.
+
+You can test the connection to a Sonarr or Radarr instance before you save it, or test a saved YAML
+or API instance. A test connects the way a sync does and stores nothing.
 
 An API instance has only connection settings (a name, a service, a base URL, and an API key) and
 whether it is enabled. It has no custom formats, quality profiles, or other sync settings yet, so
 syncing it changes nothing in its Sonarr or Radarr.
 
 A new API instance starts enabled. Turning one off has the same effect as [`enabled`][enabled] on a
-YAML instance, and a change that leaves out `enabled` keeps the stored value.
+YAML instance.
 
-The server never returns an API key. A change that leaves out the key keeps the stored one, and a
-test of a saved instance that leaves out the key uses the stored one. The database stores keys as
-plain text, as your YAML files do.
+The server never returns an API key. The database stores keys as plain text, as your YAML files do.
 
 :::warning[API instances need a persistent server]
 

@@ -46,14 +46,9 @@ short, the server rejects every request and logs the cause.
   `RECYCLARR_API_KEY` or `RECYCLARR_API_KEY_FILE` when either is set. Inside the Docker container,
   the CLI reads the same variables as the server, so `docker exec` commands need no extra setup.
 
-- **Other HTTP clients** send the key as a bearer token in the `Authorization` header:
+- **Other HTTP clients** send the key the way the [API reference][api] describes.
 
-  ```bash
-  curl -H "Authorization: Bearer $RECYCLARR_API_KEY" http://localhost:7982/api/v1/sync/jobs
-  ```
-
-When the key is missing or wrong, the server responds with `401 Unauthorized`, a
-`WWW-Authenticate: Bearer` header, and a Problem Details body. The CLI shows this message:
+When the key is missing or wrong, the server rejects the request. The CLI shows this message:
 
 ```txt
 The Recyclarr server rejected the request: missing or wrong API key. Set server.api_key in cli.yml, or the RECYCLARR_API_KEY or RECYCLARR_API_KEY_FILE environment variable, to the key the server uses.
@@ -86,9 +81,8 @@ A session ends when one of these happens:
 
 The server counts failed sign-ins from all clients together. After 10 failures within one minute, it
 refuses every sign-in attempt, including ones with the right password, until the oldest of those
-failures is a minute old. The API responds with `429 Too Many Requests` and a `Retry-After` header
-that gives the seconds to wait. The server logs each failure as a warning with the username that was
-tried.
+failures is a minute old. The [API reference][api] describes the response a client gets while
+sign-in is refused. The server logs each failure as a warning with the username that was tried.
 
 Because the limit applies to everyone, anyone who can reach the server can keep you from signing in
 by failing over and over. Limit which clients can reach the API port; see
@@ -157,6 +151,7 @@ spec:
 [persistent]: ./running.mdx#persistent
 [ephemeral]: ./running.mdx#ephemeral
 [api-reference]: ./api.mdx#api-reference
+[api]: /api
 [monitoring]: ../monitoring.mdx
 [env-api-key]: ../env-vars.mdx#api-key
 [env-api-key-file]: ../env-vars.mdx#api-key-file

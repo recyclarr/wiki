@@ -434,11 +434,7 @@ The server serves plain HTTP, so the API key is not encrypted on the way to it. 
 the port beyond a network you trust, put TLS in front of it. See
 [Network Security][network-security].
 
-Every API request must send the [API key](#api-key) as a bearer token:
-
-```bash
-curl -H "Authorization: Bearer $RECYCLARR_API_KEY" http://localhost:7982/api/v1/sync/jobs
-```
+Every API request must include the [API key](#api-key).
 
 To run CLI commands on another machine against this server, set `server.base_url` and
 `server.api_key` in that machine's [`cli.yml`][cli-settings]:
