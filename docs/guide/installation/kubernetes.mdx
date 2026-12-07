@@ -65,10 +65,15 @@ helm install recyclarr oci://ghcr.io/recyclarr/charts/recyclarr -f values.yaml
 The server syncs on its [built-in schedule][schedule]. `TZ` sets the schedule's time zone (default
 `UTC`). The pod becomes ready after the first TRaSH Guides download, which can take a few minutes.
 
+`helm install` prints how to [open the web UI](#web-ui), which [sign-in](#sign-in) modes are on, and
+the command for [running the CLI](#cli). Nobody can sign in to the web UI until you set up a sign-in
+mode.
+
 ## API Key {/*#api-key*/}
 
-By default, the server does not start without an [API key][api-key], so the chart requires one. Set
-exactly one of these; `helm install` fails if you set neither or both:
+Unless [no-auth mode](#no-auth) is on, the server does not start without an [API key][api-key], so
+the chart requires one. Set exactly one of these; `helm install` fails if you set both, or neither
+without `auth.disabled`:
 
 - `apiKey.existingSecret`: the name of a Secret you manage, for example one created by hand or by
   External Secrets Operator. The chart reads the key from the Secret's `api-key` entry. Set
@@ -77,14 +82,129 @@ exactly one of these; `helm install` fails if you set neither or both:
   puts the key in your values file, so prefer `existingSecret` when the values file is in version
   control.
 
-The chart mounts the key as a file and sets `RECYCLARR_API_KEY_FILE` to its path. The server reads
-the file on every request, so you can rotate the key in the Secret without restarting the pod.
+The chart mounts the key as the file `/secrets/api-key` and sets `RECYCLARR_API_KEY_FILE` to that
+path. The server reads the file on every request, so you can rotate the key in the Secret without
+restarting the pod.
 
 The chart also sets `RECYCLARR_API_KEY` to an empty value, which the server treats as unset. In
 Kubernetes an `env` entry wins over the same name from `envFrom`, so a Secret loaded with `envFrom`
 can contain a `RECYCLARR_API_KEY` entry without stopping the server from starting. The server
 ignores that entry and always uses the key from `apiKey`. `helm install` fails if you set
 `RECYCLARR_API_KEY` or `RECYCLARR_API_KEY_FILE` in `env`.
+
+## Web UI Sign-In {/*#sign-in*/}
+
+The `auth` values decide how browsers [sign in to the web UI][sign-in]. Turn on a
+[local user](#local-user), [OIDC](#oidc), or both, or turn sign-in off with
+[no-auth mode](#no-auth). Outside no-auth mode, the CLI and other API clients keep using the
+[API key](#api-key).
+
+`auth.sessionDays` sets how many days a browser session can go unused before it ends
+([`RECYCLARR_AUTH_SESSION_DAYS`][env-session-days]). `helm install` fails if it is less than 1.
+
+The password and the OIDC client secret work like `apiKey`: set either `existingSecret`, the name of
+a Secret you manage, or `value`, which makes the chart create a Secret. `existingSecretKey` names
+the entry in your Secret. The chart mounts each secret as a file under `/secrets`.
+
+The server reads sign-in settings only when it starts. `helm upgrade` restarts the pod when `auth`
+values change, including a secret set with `value`. After you change a password or client secret in
+a Secret you manage, restart the pod yourself or let [Reloader](#config-files) do it.
+
+The chart sets the server's `RECYCLARR_AUTH_` [environment variables][env-sign-in] from `auth`, so
+`helm install` fails if you set one in `env`. Keep them out of Secrets and ConfigMaps you load with
+`envFrom` too, because the chart cannot check those. The server checks them, and the contents of
+Secrets you manage, only when it starts. If a value is invalid, the server stops right after it
+starts, and the pod's logs show why.
+
+### Local User {/*#local-user*/}
+
+A local user signs in with a username and password. Create a Secret for the password:
+
+```bash
+kubectl create secret generic recyclarr-login \
+  --from-literal=password='your-password'
+```
+
+Then add the user to your values:
+
+```yml
+auth:
+  local:
+    username: admin
+    password:
+      existingSecret: recyclarr-login
+```
+
+The chart reads the password from the Secret's `password` entry. Set
+`auth.local.password.existingSecretKey` to use a different entry. `helm install` fails if you set
+only one of the username and the password, or if the username or a password set with `value` breaks
+the [length limits][env-sign-in].
+
+### OIDC {/*#oidc*/}
+
+OIDC lets you sign in through an identity provider, such as pocket-id or Authelia. First register
+Recyclarr as a client in your provider, as [OIDC][oidc] describes, using the host name you route to
+the [web UI](#web-ui). Then create a Secret for the client secret the provider gives you:
+
+```bash
+kubectl create secret generic recyclarr-oidc \
+  --from-literal=client-secret='your-client-secret'
+```
+
+Last, add the provider to your values:
+
+```yml
+auth:
+  oidc:
+    issuer: https://id.example.com
+    clientId: recyclarr
+    clientSecret:
+      existingSecret: recyclarr-oidc
+    redirectUrl: https://recyclarr.example.com/api/v1/auth/oidc/callback
+    allowedEmail: me@example.com
+```
+
+Each `auth.oidc` value sets one server variable:
+
+| Value            | Sets                                                                   |
+| ---------------- | ---------------------------------------------------------------------- |
+| `issuer`         | [`RECYCLARR_AUTH_OIDC_ISSUER`][env-oidc-issuer]                        |
+| `clientId`       | [`RECYCLARR_AUTH_OIDC_CLIENT_ID`][env-oidc-client-id]                  |
+| `clientSecret`   | [`RECYCLARR_AUTH_OIDC_CLIENT_SECRET_FILE`][env-oidc-files]             |
+| `redirectUrl`    | [`RECYCLARR_AUTH_OIDC_REDIRECT_URL`][env-oidc-redirect-url]            |
+| `allowedSubject` | [`RECYCLARR_AUTH_OIDC_ALLOWED_SUBJECT`][env-oidc-allowed]              |
+| `allowedEmail`   | [`RECYCLARR_AUTH_OIDC_ALLOWED_EMAIL`][env-oidc-allowed]                |
+| `autoRedirect`   | [`RECYCLARR_AUTH_OIDC_AUTO_REDIRECT`][env-oidc-auto-redirect]          |
+
+`clientSecret` takes `existingSecret` or `value`, like the password. The chart reads it from the
+Secret's `client-secret` entry; set `auth.oidc.clientSecret.existingSecretKey` to use a different
+entry. Set `allowedSubject` or `allowedEmail` so that only you can sign in.
+
+You can turn on a local user and OIDC together. Setting any `auth.oidc` value turns OIDC on.
+`helm install` fails if any of these is true:
+
+- One of `issuer`, `clientId`, `clientSecret`, and `redirectUrl` is missing. The message names each
+  one.
+- `issuer` does not start with `http://` or `https://`.
+- `redirectUrl` does not end in the [callback path][oidc].
+- Both `allowedSubject` and `allowedEmail` are set.
+- `autoRedirect` is `true` together with `auth.local`.
+
+### No-Auth Mode {/*#no-auth*/}
+
+To turn on [no-auth mode][no-auth], add this to your values:
+
+```yml
+auth:
+  disabled: true
+```
+
+In this mode, neither the web UI nor the API asks for credentials, so anyone who can reach the API
+port has full access. Use it only when your network limits which clients can reach the pod; see
+[Network Security][network-security].
+
+The API key is optional in this mode. If you set one, the chart still mounts it, and the server
+ignores it. `helm install` fails if you combine `auth.disabled` with `auth.local` or `auth.oidc`.
 
 ## Configuration Files {/*#config-files*/}
 
@@ -109,12 +229,12 @@ set `disableNameSuffixHash: true`, because Kustomize does not rewrite names insi
 
 The server applies edits to its YAML configuration files without a restart (see
 [Configuration Changes][client-server-changes]), but reads `settings.yml` and environment variables
-only when it starts. `helm upgrade` restarts the pod when files or the API key in your values
-change. When you change a configs or includes ConfigMap you manage, Kubernetes updates the mounted
-files after a short delay, and the server picks up the edit. After you change a settings ConfigMap
-you manage, a Secret the container reads through `env` or `envFrom`, or a file mounted with
-[extra volumes](#extra-volumes), restart the pod yourself or let [Reloader][reloader] do it.
-Reloader reads an annotation on the Deployment or StatefulSet, which you set with
+only when it starts. `helm upgrade` restarts the pod when files, the API key, or `auth` values in
+your values file change. When you change a configs or includes ConfigMap you manage, Kubernetes
+updates the mounted files after a short delay, and the server picks up the edit. After you change a
+settings ConfigMap you manage, a Secret the container reads through `env` or `envFrom`, or a file
+mounted with [extra volumes](#extra-volumes), restart the pod yourself or let [Reloader][reloader]
+do it. Reloader reads an annotation on the Deployment or StatefulSet, which you set with
 `deploymentAnnotations`:
 
 ```yml
@@ -175,11 +295,12 @@ or use [Reloader](#config-files).
 
 ## Storage {/*#storage*/}
 
-The chart gives the [state directory][state-dir] (sync state and job history) and the
-[data directory][data-dir] (downloaded guides, caches, and log files) separate volumes, set under
-`persistence.state` and `persistence.data`. By default, state goes on a PersistentVolumeClaim and
-data goes in an `emptyDir` volume, which lasts only as long as the pod. Losing the data directory
-costs only a fresh download when the pod starts again. Put it on a claim to skip that download.
+The chart gives the [state directory][state-dir] (sync state, job history, web UI sessions, and
+[API instances][api-instances]) and the [data directory][data-dir] (downloaded guides, caches, and
+log files) separate volumes, set under `persistence.state` and `persistence.data`. By default, state
+goes on a PersistentVolumeClaim and data goes in an `emptyDir` volume, which lasts only as long as
+the pod. Losing the data directory costs only a fresh download when the pod starts again. Put it on
+a claim to skip that download.
 
 Both blocks take the same values:
 
@@ -251,7 +372,9 @@ chart never deletes them.
 
 With `persistence.state.enabled: false`, state lives in an `emptyDir` and is lost whenever the pod
 is recreated. Recyclarr then no longer knows which Sonarr and Radarr resources it created (see
-[State Directory][state-dir]).
+[State Directory][state-dir]). Every browser is signed out, and the instances you added in the web
+UI or through the API are deleted. Instances from your configuration files stay, because they come
+from the chart's files. `helm install` prints a warning when state is in an `emptyDir`.
 
 :::
 
@@ -286,14 +409,62 @@ the old state claim.
 
 ## Running CLI Commands {/*#cli*/}
 
-The `recyclarr` CLI in the pod sends commands to the server in the same pod with the same API key,
-so it needs no setup. `helm install` prints the exact command for your release:
+The `recyclarr` CLI in the pod sends commands to the server in the same pod, so it needs no setup.
+It sends the pod's API key when one is set. In [no-auth mode](#no-auth) without a key, it needs
+none. `helm install` prints the exact command for your release:
 
 ```bash
 kubectl exec deploy/recyclarr -- recyclarr sync --preview
 ```
 
 With `controller.kind: StatefulSet`, use `statefulset/recyclarr` in place of `deploy/recyclarr`.
+
+## Opening the Web UI {/*#web-ui*/}
+
+The server serves the [web UI][web-ui] on the Service's `http` port. `helm install` prints how to
+open it for your release. Without an Ingress or HTTPRoute, forward a local port to the Service:
+
+```bash
+kubectl port-forward svc/recyclarr 7982:7982
+```
+
+Then open `http://localhost:7982/` in a browser.
+
+To open the web UI from outside the cluster, turn on `ingress`, `httpRoute`, or both. Each one
+routes the whole path (`/`) of its hosts to the Service's `http` port, because the web UI must be at
+the root of its host. That port also serves the API, so read [Network Security][network-security]
+first. The server serves plain HTTP, so terminate TLS at the Ingress or the Gateway.
+
+This example creates an Ingress with TLS:
+
+```yml
+ingress:
+  enabled: true
+  className: nginx
+  hosts: [recyclarr.example.com]
+  tls:
+    - secretName: recyclarr-tls
+      hosts: [recyclarr.example.com]
+```
+
+`ingress.className` sets the IngressClass; without it, the cluster default applies. `ingress.hosts`
+lists the host names to route; empty routes every host. `ingress.tls` takes standard Ingress TLS
+entries, and `ingress.annotations` adds annotations, for example for cert-manager.
+
+An HTTPRoute needs the Gateway API CRDs in your cluster. Set `httpRoute.parentRefs` to the Gateways
+that serve the route; `helm install` fails without it:
+
+```yml
+httpRoute:
+  enabled: true
+  parentRefs:
+    - name: main
+      namespace: gateway
+  hostnames: [recyclarr.example.com]
+```
+
+`httpRoute.hostnames` lists the host names to route; empty routes every host the Gateway listener
+accepts. `httpRoute.annotations` adds annotations.
 
 ## Network and Monitoring {/*#network*/}
 
@@ -304,12 +475,11 @@ The chart creates a Service with two ports:
 | `7982` | `http`       | The [HTTP API][api] and the [web UI][web-ui]       |
 | `7983` | `management` | Health probes (`/livez`, `/readyz`) and `/metrics` |
 
-The chart creates no Ingress or HTTPRoute. Clients inside the cluster, such as the CLI in the pod or
-your own scripts, reach the API through the Service. To open the web UI from outside the cluster,
-route a host name to this port with your own Ingress or HTTPRoute; see [Web UI][web-ui] for what the
-UI requires. Change the API port on the Service with `service.port` (any port except `7983`, which
-the management port uses), the Service type with `service.type`, and add annotations, for example
-for a LoadBalancer implementation, with `service.annotations`. See
+Clients inside the cluster, such as the CLI in the pod or your own scripts, reach the API through
+the Service. To reach the web UI and the API from outside the cluster, see
+[Opening the Web UI](#web-ui). Change the API port on the Service with `service.port` (any port
+except `7983`, which the management port uses), the Service type with `service.type`, and add
+annotations, for example for a LoadBalancer implementation, with `service.annotations`. See
 [Network Security][network-security] before you expose the API outside the cluster.
 
 The pod has startup, liveness, and readiness probes on the management port. To have the Prometheus
@@ -380,7 +550,8 @@ uses the `Recreate` update strategy, and a StatefulSet replaces its single pod t
 pod stops before the new one starts. With the default security contexts, the pod meets the
 Kubernetes Pod Security `restricted` profile: it runs as the non-root UID and GID `1000` with the
 `RuntimeDefault` seccomp profile, a read-only root filesystem, no privilege escalation, and all
-capabilities dropped. The `helm test` pod runs the Recyclarr image with the same security contexts,
+capabilities dropped. `helm test` checks that the server is ready, serves the web UI, and offers the
+sign-in modes your values turn on. Its pod runs the Recyclarr image with the same security contexts,
 so it passes in namespaces that enforce that profile. Helm deletes a test pod that succeeds and
 keeps one that fails, so you can read its logs, until the next test run.
 
@@ -413,13 +584,17 @@ If you write your own manifests, these are the parts the chart handles for you:
 - `startupProbe` and `livenessProbe` on `/livez`, `readinessProbe` on `/readyz`, all on the
   management port. The server opens no port until the first guide download finishes, so give the
   startup probe several minutes.
-- The API key in a Secret volume, with `RECYCLARR_API_KEY_FILE` set to the file path. Without a
-  `subPath` mount, Kubernetes updates the file when the Secret changes, and the server uses the new
-  key without a restart.
+- The API key in a Secret volume, with `RECYCLARR_API_KEY_FILE` set to the file path, unless
+  `RECYCLARR_AUTH_DISABLED` is `true`. Without a `subPath` mount, Kubernetes updates the file when
+  the Secret changes, and the server uses the new key without a restart.
+- Sign-in settings in the `RECYCLARR_AUTH_` [variables][env-sign-in], with the password and the OIDC
+  client secret in Secret volumes through `RECYCLARR_AUTH_PASSWORD_FILE` and
+  `RECYCLARR_AUTH_OIDC_CLIENT_SECRET_FILE`.
 - Config files mounted read-only under `/config`, a PersistentVolumeClaim for the
   [state directory][state-dir] (`RECYCLARR_STATE_DIR`), and a separate volume for the
   [data directory][data-dir] (`RECYCLARR_DATA_DIR`), which can be an `emptyDir`.
 - One replica with the `Recreate` strategy.
+- Optionally, an Ingress or HTTPRoute that sends the whole path (`/`) of a host to port `7982`.
 
 ## Dev Chart {/*#dev-chart*/}
 
@@ -438,6 +613,18 @@ changes the pod spec, so the pod rolls onto that build. Dev chart versions follo
 [retention][dev-builds] as dev images.
 
 [api-key]: ../../reference/server/security.mdx#api-key
+[sign-in]: ../../reference/server/security.mdx#sign-in
+[no-auth]: ../../reference/server/security.mdx#no-auth
+[env-sign-in]: ../../reference/env-vars.mdx#sign-in
+[env-session-days]: ../../reference/env-vars.mdx#auth-session-days
+[oidc]: ../../reference/server/security.mdx#oidc
+[env-oidc-issuer]: ../../reference/env-vars.mdx#auth-oidc-issuer
+[env-oidc-client-id]: ../../reference/env-vars.mdx#auth-oidc-client-id
+[env-oidc-files]: ../../reference/env-vars.mdx#auth-oidc-files
+[env-oidc-redirect-url]: ../../reference/env-vars.mdx#auth-oidc-redirect-url
+[env-oidc-allowed]: ../../reference/env-vars.mdx#auth-oidc-allowed
+[env-oidc-auto-redirect]: ../../reference/env-vars.mdx#auth-oidc-auto-redirect
+[api-instances]: ../../reference/server/instances.mdx#api-instances
 [schedule]: ../../reference/settings/server.mdx#schedule
 [file-structure]: ../file-structure.mdx
 [client-server-changes]: ../../reference/server/running.mdx#config-changes
