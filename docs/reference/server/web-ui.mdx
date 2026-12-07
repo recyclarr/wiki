@@ -27,9 +27,13 @@ The UI must be at the root of its host. You can put a reverse proxy in front of 
 (see [Network Security][network-security]), but serving the UI under a path such as
 `example.com/recyclarr/` is not supported.
 
+Browsers refuse to show the UI inside a frame on another page, so dashboards that embed apps in
+frames cannot show it. Open it in its own tab or window instead; see [Framing][framing].
+
 [bind-address]: ../settings/server.mdx#bind-address
 [port]: ../settings/server.mdx#port
 [monitoring]: ../monitoring.mdx
 [sign-in]: ./security.mdx#sign-in
 [no-auth]: ./security.mdx#no-auth
 [network-security]: ./security.mdx#network-security
+[framing]: ./security.mdx#framing

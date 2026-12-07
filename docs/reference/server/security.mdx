@@ -191,6 +191,23 @@ reports that a page on another site sent it, including a site on a sibling subdo
 the web UI itself, and requests from clients that are not browsers, such as the CLI, scripts, and
 `curl`, pass this check.
 
+## Framing {/*#framing*/}
+
+The server tells browsers never to show a response from its API port inside a frame on another page.
+This covers the web UI, the [API reference][api-reference] pages, and the API. It stops
+clickjacking: a page on another site loading the web UI in a hidden frame and tricking you into
+clicking it. A page on a sibling subdomain, such as `sonarr.example.com` next to
+`recyclarr.example.com`, counts as the same site, so your browser would send it your session cookie.
+In [no-auth mode](#no-auth), any page could do this without a cookie.
+
+Every response from the API port carries `Content-Security-Policy: frame-ancestors 'none'` and
+`X-Frame-Options: DENY`. No setting turns this off. Dashboards that embed apps in frames, such as
+Organizr tabs or iframe widgets, cannot show the web UI; the browser shows an empty or refused
+frame. A link that opens Recyclarr in its own tab or window still works.
+
+If a reverse proxy in front of the server removes these headers, browsers allow framing again, and
+the clickjacking risk returns.
+
 ## Network Security {/*#network-security*/}
 
 The server serves plain HTTP and has no TLS settings. The API key, the web UI password, and the
