@@ -111,13 +111,15 @@ server reads the file again on every request, so you can rotate the key without 
 
 ## Web UI Sign-In {/*#sign-in*/}
 
-These variables set the username and password that people use to [sign in to the web UI][sign-in],
-or turn sign-in off. Only a persistent server reads them, and only when it starts, so a change needs
-a restart. An [ephemeral server][ephemeral] ignores them and offers no sign-in.
+These variables set the username and password of the local user who can
+[sign in to the web UI][sign-in], or turn sign-in off. The [OIDC variables](#oidc) set up single
+sign-on, alone or beside the local user. Only a persistent server reads any of them, and only when
+it starts, so a change needs a restart. An [ephemeral server][ephemeral] ignores them and offers no
+sign-in.
 
-If you set neither a username and password nor `RECYCLARR_AUTH_DISABLED`, the server still starts,
-but nobody can sign in. An empty value counts as unset. An invalid value stops the server at startup
-with a fatal error.
+Without a local user, OIDC, or `RECYCLARR_AUTH_DISABLED`, the server still starts, but nobody can
+sign in. An empty value counts as unset. An invalid value stops the server at startup with a fatal
+error.
 
 ### `RECYCLARR_AUTH_USERNAME` {/*#auth-username*/}
 
@@ -175,7 +177,69 @@ export RECYCLARR_AUTH_DISABLED=true
 ```
 
 The value must be `true` or `false`, in any letter case. It has no `_FILE` variant. Setting it to
-`true` together with a username and password stops the server at startup; set only one of them.
+`true` together with a username and password, or with any OIDC variable, stops the server at
+startup; set only one of them.
+
+## OIDC Sign-In {/*#oidc*/}
+
+These variables set up [single sign-on through OIDC][oidc] for the web UI. They follow the rules of
+the [sign-in variables](#sign-in): only a persistent server reads them, only at startup, and an
+empty value counts as unset.
+
+Setting any `RECYCLARR_AUTH_OIDC_` variable turns OIDC on and requires the issuer, client ID, client
+secret, and redirect URL. If one is missing, the server stops at startup and names each missing
+variable. This example sets up OIDC for one user:
+
+```bash
+export RECYCLARR_AUTH_OIDC_ISSUER="https://id.example.com"
+export RECYCLARR_AUTH_OIDC_CLIENT_ID="recyclarr"
+export RECYCLARR_AUTH_OIDC_CLIENT_SECRET_FILE="/run/secrets/recyclarr_oidc_client_secret"
+export RECYCLARR_AUTH_OIDC_REDIRECT_URL="https://recyclarr.example.com/api/v1/auth/oidc/callback"
+export RECYCLARR_AUTH_OIDC_ALLOWED_EMAIL="me@example.com"
+```
+
+### `RECYCLARR_AUTH_OIDC_ISSUER` {/*#auth-oidc-issuer*/}
+
+The issuer address of your identity provider, as an absolute `http` or `https` URL. Recyclarr reads
+the provider's settings from the discovery document under this address.
+
+### `RECYCLARR_AUTH_OIDC_CLIENT_ID` {/*#auth-oidc-client-id*/}
+
+The client ID that your identity provider gave Recyclarr.
+
+### `RECYCLARR_AUTH_OIDC_CLIENT_SECRET` {/*#auth-oidc-client-secret*/}
+
+The client secret that your identity provider gave Recyclarr, in plain text.
+
+### `RECYCLARR_AUTH_OIDC_CLIENT_ID_FILE` and `RECYCLARR_AUTH_OIDC_CLIENT_SECRET_FILE` {/*#auth-oidc-files*/}
+
+The path of a file that contains the client ID or the client secret. They follow the rules of the
+[username and password files](#auth-files). The other OIDC variables have no `_FILE` variant.
+
+### `RECYCLARR_AUTH_OIDC_REDIRECT_URL` {/*#auth-oidc-redirect-url*/}
+
+The redirect URL you registered with your identity provider: the address you open the web UI at,
+followed by the [callback path][oidc]. It must be an absolute `http` or `https` URL whose path ends
+in the callback path; any other value stops the server at startup.
+
+### `RECYCLARR_AUTH_OIDC_ALLOWED_SUBJECT` and `RECYCLARR_AUTH_OIDC_ALLOWED_EMAIL` {/*#auth-oidc-allowed*/}
+
+The only user who can sign in through OIDC: the provider's subject identifier for that user, or the
+user's email address. Set at most one of them; setting both stops the server at startup. With
+neither, anyone the provider accepts can sign in. See [OIDC][oidc] for how each one matches.
+
+### `RECYCLARR_AUTH_OIDC_AUTO_REDIRECT` {/*#auth-oidc-auto-redirect*/}
+
+Set to `true` to send browsers that need to sign in straight to the identity provider, skipping
+Recyclarr's sign-in page, except right after a failed sign-in or a sign-out. If unset or empty,
+defaults to `false`.
+
+```bash
+export RECYCLARR_AUTH_OIDC_AUTO_REDIRECT=true
+```
+
+The value must be `true` or `false`, in any letter case. It works only when OIDC is the only sign-in
+mode, so setting it to `true` together with a username and password stops the server at startup.
 
 ## `OTEL_*` {/*#otel*/}
 
@@ -208,6 +272,7 @@ See [no-color.org](https://no-color.org/) for more information about this standa
 [api-key]: ./server/security.mdx#api-key
 [sign-in]: ./server/security.mdx#sign-in
 [no-auth]: ./server/security.mdx#no-auth
+[oidc]: ./server/security.mdx#oidc
 [ephemeral]: ./server/running.mdx#ephemeral
 [cli-api-key]: ./cli-settings.mdx#api-key
 [otel]: ./monitoring.mdx#opentelemetry

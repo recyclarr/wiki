@@ -86,8 +86,9 @@ service. The server listens on port `7982` on the local machine only. To change 
 To open the [web UI][web-ui], go to `http://localhost:7982/` in a browser on this Mac. To reach it
 from another machine, change [`bind_address`][bind-address] first.
 
-Signing in needs a username and password. Add the [sign-in variables][env-sign-in] to
-`recyclarr.env`, then restart the service with `brew services restart recyclarr`.
+Signing in needs a username and password or an identity provider (OIDC). Add the
+[sign-in variables][env-sign-in] to `recyclarr.env`, then restart the service with
+`brew services restart recyclarr`.
 
 ## Configuration Changes {/*#config-changes*/}
 

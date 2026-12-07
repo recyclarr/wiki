@@ -129,8 +129,8 @@ service. The server listens on port `7982` on the local machine only. To change 
 To open the [web UI][web-ui], go to `http://localhost:7982/` in a browser on this computer. To reach
 it from another machine, change [`bind_address`][bind-address] first.
 
-Signing in needs a username and password, which the service reads from the
-[sign-in variables][env-sign-in].
+Signing in needs a username and password or an identity provider (OIDC), which the service reads
+from the [sign-in variables][env-sign-in].
 
 ## Configuration Changes {/*#config-changes*/}
 

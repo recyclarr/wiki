@@ -35,7 +35,8 @@ A persistent server:
 - Serves health probes and metrics on a separate [management port][monitoring].
 - Keeps its sync jobs and [API instances][api-instances] in `server.db` in the
   [state directory][state-dir].
-- Serves the [web UI][web-ui], where people sign in with a username and password.
+- Serves the [web UI][web-ui], where people sign in with a username and password or through an
+  identity provider.
 
 A persistent server needs an [API key][api-key] and does not start without one, unless
 [no-auth mode][no-auth] turns off the API key and the web UI sign-in.

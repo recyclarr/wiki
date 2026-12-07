@@ -56,12 +56,61 @@ The Recyclarr server rejected the request: missing or wrong API key. Set server.
 
 ## Web UI Sign-In {/*#sign-in*/}
 
-A persistent server can let people sign in to the web UI with a username and password that you set
-in [environment variables][env-sign-in]. Only browsers use this sign-in. The CLI, scripts, and
-schedulers keep sending the [API key](#api-key), and the sign-in page does not accept the API key.
+A persistent server can let people sign in to the web UI in two ways, which you set up in
+[environment variables][env-sign-in]:
 
-If you have not set a username and password, the server still starts, but nobody can sign in. An
+- A local user: one username and password.
+- [OIDC](#oidc): single sign-on through an identity provider, such as pocket-id or Authelia.
+
+You can turn on both. Only browsers use this sign-in. The CLI, scripts, and schedulers keep sending
+the [API key](#api-key), and the sign-in page does not accept the API key.
+
+If you set up neither, the server still starts, but nobody can sign in. An
 [ephemeral server][ephemeral] offers no sign-in.
+
+### OIDC {/*#oidc*/}
+
+With OIDC, Recyclarr sends the browser to your identity provider, and the provider sends it back
+once you have signed in. Recyclarr is a confidential client of the provider and uses the
+authorization code flow with PKCE. To set it up:
+
+1. In your identity provider, add a client for Recyclarr with a client secret. Register a redirect
+   URL made of the address you open the web UI at, followed by the callback path
+   `/api/v1/auth/oidc/callback`:
+
+   ```txt
+   https://recyclarr.example.com/api/v1/auth/oidc/callback
+   ```
+
+   The provider sends the browser back to this address after sign-in. Behind a reverse proxy, the
+   server cannot work out the address browsers use, so you give it the full URL. It must use the
+   same host as the web UI, or sign-in fails.
+
+1. Set the [OIDC variables][env-oidc] on the server: the issuer, the client ID and client secret
+   from the provider, and the redirect URL. Set an allowed user too, so that only you can sign in.
+
+1. Restart the server.
+
+The provider must publish its discovery document at `<issuer>/.well-known/openid-configuration`, and
+the issuer named in that document must match the issuer you set (a trailing slash does not matter).
+Recyclarr asks for the `openid`, `profile`, and `email` scopes. It authenticates to the provider
+with `client_secret_basic`, or with `client_secret_post` when the provider lists only that method.
+
+Without an allowed user, anyone the provider lets sign in to this client can sign in to Recyclarr
+and change your Sonarr and Radarr instances, and the server logs a warning at every startup. An
+allowed subject must match the provider's subject identifier exactly. An allowed email matches in
+any letter case, but only when the provider marks the address as verified. A provider that does not
+send `email_verified` never matches.
+
+The server starts even when it cannot reach the provider; only sign-in fails. It logs each failed
+single sign-on as a warning with the reason. A sign-in must finish within 10 minutes, in the browser
+that started it, and a server restart cancels the sign-ins in progress. The server keeps at most 100
+unfinished sign-ins, so anyone who can reach the server can delay single sign-on for up to 10
+minutes by starting many.
+
+Once you are signed in, your Recyclarr session no longer depends on the provider. Disabling a user
+at the provider does not end their session (see [Sessions](#sessions) for what does), and signing
+out of Recyclarr does not sign you out of the provider.
 
 ### Sessions {/*#sessions*/}
 
@@ -73,16 +122,20 @@ A session ends when one of these happens:
 
 - You sign out.
 - The browser goes unused for the [session lifetime][env-session-days].
-- The server starts with a different username or password, or with neither set, as in
-  [no-auth mode](#no-auth). This signs out every browser.
+- The server starts with a different identity for the sign-in mode that created the session, or with
+  that mode off, as in [no-auth mode](#no-auth). For the local user, the identity is the username
+  and password. For OIDC, it is the issuer, the client ID, and the allowed user, so a new client
+  secret keeps sessions. Sessions from the other mode stay.
 - You delete `server.db`.
 
 ### Failed Sign-Ins {/*#failed-sign-ins*/}
 
-The server counts failed sign-ins from all clients together. After 10 failures within one minute, it
-refuses every sign-in attempt, including ones with the right password, until the oldest of those
-failures is a minute old. The [API reference][api] describes the response a client gets while
-sign-in is refused. The server logs each failure as a warning with the username that was tried.
+The server counts failed sign-ins with the local user's username and password from all clients
+together. After 10 failures within one minute, it refuses every such sign-in attempt, including ones
+with the right password, until the oldest of those failures is a minute old. Single sign-on through
+[OIDC](#oidc) does not count toward this limit. The [API reference][api] describes the response a
+client gets while sign-in is refused. The server logs each failure as a warning with the username
+that was tried.
 
 Because the limit applies to everyone, anyone who can reach the server can keep you from signing in
 by failing over and over. Limit which clients can reach the API port; see
@@ -92,8 +145,8 @@ by failing over and over. Limit which clients can reach the API port; see
 
 Recyclarr ignores identity headers that a reverse proxy sets, such as `Remote-User`. Any client that
 reaches the server without going through the proxy could set those headers itself. If a forward-auth
-proxy protects the server, people still sign in to the web UI with the Recyclarr username and
-password.
+proxy protects the server, people still sign in to the web UI through Recyclarr: as the local user,
+or through [OIDC](#oidc), which can use the same identity provider as the proxy.
 
 ## No-Auth Mode {/*#no-auth*/}
 
@@ -123,8 +176,7 @@ In no-auth mode, the server:
   example so that `docker exec` commands keep sending it, but the server ignores it and accepts
   every request, even one with a wrong or old key.
 - Opens the [web UI][web-ui] without sign-in and ignores session cookies.
-- Ends every existing browser session. If you switch back to a username and password later, people
-  sign in again.
+- Ends every existing browser session. If you turn sign-in back on later, people sign in again.
 - Logs a warning at every startup that the web UI and the API ask for no credentials. The warning is
   not a [server diagnostic][diagnostics], so it does not make the server send a notification after
   every sync.
@@ -201,6 +253,7 @@ spec:
 [env-api-key-file]: ../env-vars.mdx#api-key-file
 [env-sign-in]: ../env-vars.mdx#sign-in
 [env-session-days]: ../env-vars.mdx#auth-session-days
+[env-oidc]: ../env-vars.mdx#oidc
 [env-auth-disabled]: ../env-vars.mdx#auth-disabled
 [web-ui]: ./web-ui.mdx
 [diagnostics]: ./api.mdx#diagnostics

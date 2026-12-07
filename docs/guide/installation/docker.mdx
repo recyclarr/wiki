@@ -226,6 +226,9 @@ Recyclarr's Docker container is **rootless**. Use the `user` property (in Docker
 - `RECYCLARR_AUTH_USERNAME` and `RECYCLARR_AUTH_PASSWORD`, or their `_FILE` variants (Optional)\
   The username and password for signing in to the web UI. See [Web UI Sign-In](#sign-in).
 
+- `RECYCLARR_AUTH_OIDC_*` (Optional)\
+  Single sign-on to the web UI through an identity provider. See [OIDC Sign-In][env-oidc].
+
 - `RECYCLARR_AUTH_DISABLED` (Default: `false`)\
   Set to `true` to turn off the API key and the web UI sign-in. See [No-Auth Mode][no-auth].
 
@@ -335,6 +338,10 @@ If a value is invalid, the server stops right after it starts, and `docker logs 
 why.
 
 `docker exec` commands keep using the API key and do not need the username or password.
+
+To sign in through an identity provider such as pocket-id or Authelia, instead of or beside the
+username and password, set the [OIDC variables][env-oidc] on the container. [OIDC][oidc] describes
+how to register Recyclarr with the provider.
 
 To open the [web UI][web-ui], publish port `7982` (see [HTTP API](#http-api)), then go to
 `http://<docker-host>:7982/` in a browser and sign in.
@@ -525,6 +532,8 @@ services:
 [env-password]: ../../reference/env-vars.mdx#auth-password
 [sign-in]: ../../reference/server/security.mdx#sign-in
 [no-auth]: ../../reference/server/security.mdx#no-auth
+[oidc]: ../../reference/server/security.mdx#oidc
+[env-oidc]: ../../reference/env-vars.mdx#oidc
 [web-ui]: ../../reference/server/web-ui.mdx
 [schedule]: ../../reference/settings/server.mdx#schedule
 [running]: ../../reference/server/running.mdx
