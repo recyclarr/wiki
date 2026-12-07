@@ -64,9 +64,9 @@ crashes.
 ## Set the Environment {/*#environment*/}
 
 The service needs two environment variables: [`RECYCLARR_CONFIG_DIR`][env-config] for the
-configuration directory, and `RECYCLARR_API_KEY` for the [API key][api-key]. The server does not
-start without the key. Windows services read environment variables from the service's registry
-entry. This command creates a random key and stores both variables there:
+configuration directory, and `RECYCLARR_API_KEY` for the [API key][api-key]. By default, the server
+does not start without the key. Windows services read environment variables from the service's
+registry entry. This command creates a random key and stores both variables there:
 
 ```powershell
 $bytes = New-Object byte[] 32

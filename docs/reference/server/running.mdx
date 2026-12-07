@@ -37,7 +37,8 @@ A persistent server:
   [state directory][state-dir].
 - Serves the [web UI][web-ui], where people sign in with a username and password.
 
-A persistent server needs an [API key][api-key] and does not start without one.
+A persistent server needs an [API key][api-key] and does not start without one, unless
+[no-auth mode][no-auth] turns off the API key and the web UI sign-in.
 
 For CLI commands to use a persistent server, set [`server.base_url`][base-url] in `cli.yml` or set
 the [`RECYCLARR_SERVER_URL`][env-server-url] environment variable. The Docker image sets the
@@ -99,6 +100,7 @@ apply to the next command.
 [state-dir]: ../../guide/file-structure.mdx#state-directory
 [monitoring]: ../monitoring.mdx
 [api-key]: ./security.mdx#api-key
+[no-auth]: ./security.mdx#no-auth
 [web-ui]: ./web-ui.mdx
 [base-url]: ../cli-settings.mdx#base-url
 [env-vars]: ../env-vars.mdx

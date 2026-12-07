@@ -33,9 +33,9 @@ services:
       - ./config:/config
 ```
 
-The Recyclarr server does not start without its own API key, which must be at least 32 characters.
-This is separate from your Radarr API key. Create a `.env` file next to `compose.yaml` with a random
-key; Docker Compose reads it automatically:
+By default, the Recyclarr server does not start without its own API key, which must be at least 32
+characters. This is separate from your Radarr API key. Create a `.env` file next to `compose.yaml`
+with a random key; Docker Compose reads it automatically:
 
 ```bash
 echo "RECYCLARR_API_KEY=$(openssl rand -hex 32)" > .env

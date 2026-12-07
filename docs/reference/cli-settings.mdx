@@ -39,7 +39,8 @@ uses the container's server.
 
 The [server API key][api-key] that CLI commands send to the server at `server.base_url`. It must
 match the API key of that server. Required when `server.base_url` is set, unless an environment
-variable provides the key: without a key, the server rejects every command with an API key error.
+variable provides the key: without a key, the server rejects every command with an API key error. A
+server in [no-auth mode][no-auth] needs no key and ignores any key the CLI sends.
 
 The CLI ignores this setting when `server.base_url` is not set, because it gives each ephemeral
 server a one-time key of its own.
@@ -54,5 +55,6 @@ reads those same variables, so the CLI in the container uses the container's key
 [serve]: ../cli/serve.mdx
 [env-server-url]: ./env-vars.mdx#server-url
 [api-key]: ./server/security.mdx#api-key
+[no-auth]: ./server/security.mdx#no-auth
 [env-api-key]: ./env-vars.mdx#api-key
 [env-api-key-file]: ./env-vars.mdx#api-key-file

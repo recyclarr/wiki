@@ -82,7 +82,9 @@ The [server API key][api-key]. Both programs read it:
 
 - **The server** requires a key of at least 32 characters from this variable or from
   [`RECYCLARR_API_KEY_FILE`](#api-key-file), and does not start without one. An ephemeral server
-  gets a one-time key from the CLI instead, so you only set this for a persistent server.
+  gets a one-time key from the CLI instead, so you only set this for a persistent server. When
+  [`RECYCLARR_AUTH_DISABLED`](#auth-disabled) is `true`, the server needs no key and ignores any key
+  you set.
 - **The CLI** sends it to the server at `server.base_url`. When set to a non-empty value, it
   overrides [`server.api_key`][cli-api-key] in `cli.yml`.
 
@@ -109,12 +111,13 @@ server reads the file again on every request, so you can rotate the key without 
 
 ## Web UI Sign-In {/*#sign-in*/}
 
-These variables set the username and password that people use to [sign in to the web UI][sign-in].
-Only a persistent server reads them, and only when it starts, so a change needs a restart. An
-[ephemeral server][ephemeral] ignores them and offers no sign-in.
+These variables set the username and password that people use to [sign in to the web UI][sign-in],
+or turn sign-in off. Only a persistent server reads them, and only when it starts, so a change needs
+a restart. An [ephemeral server][ephemeral] ignores them and offers no sign-in.
 
-Without a username and password, the server still starts, but nobody can sign in. An empty value
-counts as unset. An invalid value stops the server at startup with a fatal error.
+If you set neither a username and password nor `RECYCLARR_AUTH_DISABLED`, the server still starts,
+but nobody can sign in. An empty value counts as unset. An invalid value stops the server at startup
+with a fatal error.
 
 ### `RECYCLARR_AUTH_USERNAME` {/*#auth-username*/}
 
@@ -162,6 +165,18 @@ export RECYCLARR_AUTH_SESSION_DAYS=7
 The value must be a whole number of days, at least 1. Values such as `0` or `abc` stop the server at
 startup. After a restart, a new value also applies to browsers that are already signed in.
 
+### `RECYCLARR_AUTH_DISABLED` {/*#auth-disabled*/}
+
+Set to `true` to turn on [no-auth mode][no-auth]: the web UI asks for no sign-in, and the API asks
+for no [server API key][api-key]. If unset or empty, defaults to `false`.
+
+```bash
+export RECYCLARR_AUTH_DISABLED=true
+```
+
+The value must be `true` or `false`, in any letter case. It has no `_FILE` variant. Setting it to
+`true` together with a username and password stops the server at startup; set only one of them.
+
 ## `OTEL_*` {/*#otel*/}
 
 The standard OpenTelemetry variables. Setting `OTEL_EXPORTER_OTLP_ENDPOINT` makes the server export
@@ -192,6 +207,7 @@ See [no-color.org](https://no-color.org/) for more information about this standa
 [base-url]: ./cli-settings.mdx#base-url
 [api-key]: ./server/security.mdx#api-key
 [sign-in]: ./server/security.mdx#sign-in
+[no-auth]: ./server/security.mdx#no-auth
 [ephemeral]: ./server/running.mdx#ephemeral
 [cli-api-key]: ./cli-settings.mdx#api-key
 [otel]: ./monitoring.mdx#opentelemetry

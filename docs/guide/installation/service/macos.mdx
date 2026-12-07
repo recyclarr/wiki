@@ -19,10 +19,10 @@ The service runs as your user and uses your normal [configuration directory][con
 
 ## Set the API Key {/*#api-key*/}
 
-The server does not start without an [API key][api-key]. Homebrew gives the service the variables in
-an environment file named `recyclarr.env`. The file is in `~/.homebrew/services/`, or in
-`$XDG_CONFIG_HOME/homebrew/services/` if you set `XDG_CONFIG_HOME`. These commands create it with a
-random key in the right place:
+By default, the server does not start without an [API key][api-key]. Homebrew gives the service the
+variables in an environment file named `recyclarr.env`. The file is in `~/.homebrew/services/`, or
+in `$XDG_CONFIG_HOME/homebrew/services/` if you set `XDG_CONFIG_HOME`. These commands create it with
+a random key in the right place:
 
 ```bash
 env_dir="${XDG_CONFIG_HOME:+$XDG_CONFIG_HOME/homebrew}"

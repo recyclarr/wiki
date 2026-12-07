@@ -6,16 +6,16 @@ description: The server API key, web UI sign-in, and how to limit which clients 
 
 A [persistent server][persistent] accepts requests from any client that can reach its ports. The
 server API key and the web UI sign-in decide which requests it acts on, and your network setup
-decides which clients can reach it.
+decides which clients can reach it. In [no-auth mode](#no-auth), only your network setup decides.
 
 ## Server API Key {/*#api-key*/}
 
-Every request to the server's API (any path under `/api`) must include the server API key. This
-keeps other programs on your network, or other users on your machine, from starting syncs or
-deleting custom formats in your Sonarr and Radarr instances. Browsers [sign in](#sign-in) instead,
-and the requests that sign them in need no key. The [API reference][api-reference] pages need no
-key. Health probes and metrics need no key either, but they are on the separate
-[management port][monitoring], not the API port.
+Every request to the server's API (any path under `/api`) must include the server API key, unless
+[no-auth mode](#no-auth) is on. This keeps other programs on your network, or other users on your
+machine, from starting syncs or deleting custom formats in your Sonarr and Radarr instances.
+Browsers [sign in](#sign-in) instead, and the requests that sign them in need no key. The
+[API reference][api-reference] pages need no key. Health probes and metrics need no key either, but
+they are on the separate [management port][monitoring], not the API port.
 
 ### Setting the Key {/*#api-key-server*/}
 
@@ -25,10 +25,10 @@ The server reads its key from one of two environment variables, never from `sett
 - [`RECYCLARR_API_KEY_FILE`][env-api-key-file] holds the path of a file that contains the key, such
   as a Docker Compose secret or a Kubernetes Secret volume.
 
-Set only one of them. The server logs a fatal error and exits with a non-zero exit code when neither
-is set, when both are set, when it cannot read the key file, or when the key is shorter than 32
-characters. This applies to [`recyclarr serve`][serve], the [Docker image][docker-key], and any
-other way you run a persistent server.
+Set only one of them. Unless no-auth mode is on, the server logs a fatal error and exits with a
+non-zero exit code when neither is set, when both are set, when it cannot read the key file, or when
+the key is shorter than 32 characters. This applies to [`recyclarr serve`][serve], the
+[Docker image][docker-key], and any other way you run a persistent server.
 
 Use a long random value, for example:
 
@@ -73,8 +73,8 @@ A session ends when one of these happens:
 
 - You sign out.
 - The browser goes unused for the [session lifetime][env-session-days].
-- The server starts with a different username or password, or with neither set. This signs out every
-  browser.
+- The server starts with a different username or password, or with neither set, as in
+  [no-auth mode](#no-auth). This signs out every browser.
 - You delete `server.db`.
 
 ### Failed Sign-Ins {/*#failed-sign-ins*/}
@@ -94,6 +94,50 @@ Recyclarr ignores identity headers that a reverse proxy sets, such as `Remote-Us
 reaches the server without going through the proxy could set those headers itself. If a forward-auth
 proxy protects the server, people still sign in to the web UI with the Recyclarr username and
 password.
+
+## No-Auth Mode {/*#no-auth*/}
+
+If your network already limits which clients can reach the server, you can run it without the API
+key and the web UI sign-in. Set [`RECYCLARR_AUTH_DISABLED`][env-auth-disabled] to `true` on a
+persistent server:
+
+```yml
+services:
+  recyclarr:
+    image: ghcr.io/recyclarr/recyclarr:9
+    environment:
+      - RECYCLARR_AUTH_DISABLED=true
+```
+
+:::warning
+
+In no-auth mode, anyone who can reach the API port can start syncs and change your Sonarr and Radarr
+instances. The server has no setting to limit which addresses can connect. Limit which clients can
+reach the port in your network; see [Network Security](#network-security).
+
+:::
+
+In no-auth mode, the server:
+
+- Starts without `RECYCLARR_API_KEY` or `RECYCLARR_API_KEY_FILE`. You can still set a key, for
+  example so that `docker exec` commands keep sending it, but the server ignores it and accepts
+  every request, even one with a wrong or old key.
+- Opens the [web UI][web-ui] without sign-in and ignores session cookies.
+- Ends every existing browser session. If you switch back to a username and password later, people
+  sign in again.
+- Logs a warning at every startup that the web UI and the API ask for no credentials. The warning is
+  not a [server diagnostic][diagnostics], so it does not make the server send a notification after
+  every sync.
+
+The CLI needs no key for a server in no-auth mode, so you can leave [`server.api_key`][cli-api-key]
+unset.
+
+Without credentials, a page on another site that you visit could try to make your browser change
+things on the server. The server refuses a browser request that changes data when the browser
+reports that a page on another site sent it, including a site on a sibling subdomain, such as
+`sonarr.example.com` next to `recyclarr.example.com`. Requests that only read data, requests from
+the web UI itself, and requests from clients that are not browsers, such as the CLI, scripts, and
+`curl`, pass this check.
 
 ## Network Security {/*#network-security*/}
 
@@ -157,6 +201,9 @@ spec:
 [env-api-key-file]: ../env-vars.mdx#api-key-file
 [env-sign-in]: ../env-vars.mdx#sign-in
 [env-session-days]: ../env-vars.mdx#auth-session-days
+[env-auth-disabled]: ../env-vars.mdx#auth-disabled
+[web-ui]: ./web-ui.mdx
+[diagnostics]: ./api.mdx#diagnostics
 [state-dir]: ../../guide/file-structure.mdx#state-directory
 [serve]: ../../cli/serve.mdx
 [docker-key]: ../../guide/installation/docker.mdx#api-key

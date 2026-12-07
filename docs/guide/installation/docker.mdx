@@ -218,12 +218,16 @@ Recyclarr's Docker container is **rootless**. Use the `user` property (in Docker
 
 :::
 
-- `RECYCLARR_API_KEY` or `RECYCLARR_API_KEY_FILE` (Required, set only one)\
+- `RECYCLARR_API_KEY` or `RECYCLARR_API_KEY_FILE` (Required unless `RECYCLARR_AUTH_DISABLED` is
+  `true`, set only one)\
   The server's API key, or the path of a file that contains it. The image has no default, and the
   server does not start without a key. See [API Key](#api-key).
 
 - `RECYCLARR_AUTH_USERNAME` and `RECYCLARR_AUTH_PASSWORD`, or their `_FILE` variants (Optional)\
   The username and password for signing in to the web UI. See [Web UI Sign-In](#sign-in).
+
+- `RECYCLARR_AUTH_DISABLED` (Default: `false`)\
+  Set to `true` to turn off the API key and the web UI sign-in. See [No-Auth Mode][no-auth].
 
 - `RECYCLARR_AUTH_SESSION_DAYS` (Default: `30`)\
   How many days an unused browser stays signed in. See [Environment Variables][env-session-days].
@@ -245,8 +249,8 @@ Recyclarr's Docker container is **rootless**. Use the `user` property (in Docker
 
 ### API Key {/*#api-key*/}
 
-The server only accepts requests that include its [API key][api-key], and it does not start until
-you give it one. The [compose example](#docker-compose-example) reads the key from a
+By default, the server only accepts requests that include its [API key][api-key], and it does not
+start until you give it one. The [compose example](#docker-compose-example) reads the key from a
 `RECYCLARR_API_KEY` variable, which Docker Compose can load from a `.env` file next to
 `compose.yaml`.
 
@@ -520,6 +524,7 @@ services:
 [env-session-days]: ../../reference/env-vars.mdx#auth-session-days
 [env-password]: ../../reference/env-vars.mdx#auth-password
 [sign-in]: ../../reference/server/security.mdx#sign-in
+[no-auth]: ../../reference/server/security.mdx#no-auth
 [web-ui]: ../../reference/server/web-ui.mdx
 [schedule]: ../../reference/settings/server.mdx#schedule
 [running]: ../../reference/server/running.mdx

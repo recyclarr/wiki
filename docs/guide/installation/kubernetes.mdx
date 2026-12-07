@@ -67,8 +67,8 @@ The server syncs on its [built-in schedule][schedule]. `TZ` sets the schedule's 
 
 ## API Key {/*#api-key*/}
 
-The server does not start without an [API key][api-key], so the chart requires one. Set exactly one
-of these; `helm install` fails if you set neither or both:
+By default, the server does not start without an [API key][api-key], so the chart requires one. Set
+exactly one of these; `helm install` fails if you set neither or both:
 
 - `apiKey.existingSecret`: the name of a Secret you manage, for example one created by hand or by
   External Secrets Operator. The chart reads the key from the Secret's `api-key` entry. Set

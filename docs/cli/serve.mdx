@@ -26,7 +26,7 @@ JSON lines instead (see [`server.logging.format`][log-format]). It also opens a
 
 The server runs with the environment of the shell you start `serve` from, and it does not start
 unless the [`RECYCLARR_API_KEY`][env-api-key] or [`RECYCLARR_API_KEY_FILE`][env-api-key-file]
-environment variable provides its [API key][api-key].
+environment variable provides its [API key][api-key]. In [no-auth mode][no-auth], it needs no key.
 
 To have other CLI commands use this server instead of starting their own, set
 [`server.base_url`][base-url] and [`server.api_key`][cli-api-key] in `cli.yml`. See
@@ -55,6 +55,7 @@ recyclarr serve
 [env-api-key]: ../reference/env-vars.mdx#api-key
 [env-api-key-file]: ../reference/env-vars.mdx#api-key-file
 [api-key]: ../reference/server/security.mdx#api-key
+[no-auth]: ../reference/server/security.mdx#no-auth
 [cli-api-key]: ../reference/cli-settings.mdx#api-key
 [log-format]: ../reference/settings/server.mdx#logging-format
 [monitoring]: ../reference/monitoring.mdx

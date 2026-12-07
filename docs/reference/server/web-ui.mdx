@@ -16,11 +16,12 @@ go to the server's address in a browser:
 [management port][monitoring] does not serve the UI.
 
 The UI requires you to [sign in][sign-in] with a username and password that you set on the server.
+In [no-auth mode][no-auth], it opens without sign-in.
 
 Each page has its own URL, so you can bookmark a page or open it in a new tab. `/` takes you to
 `/overview`. When you open a page without being signed in, the browser goes to `/sign-in` and
 returns to that page after you sign in. If you sign in from `/sign-in` itself, you go to
-`/overview`.
+`/overview`. In no-auth mode, `/sign-in` takes you on to the page you would reach after signing in.
 
 The UI must be at the root of its host. You can put a reverse proxy in front of the server for TLS
 (see [Network Security][network-security]), but serving the UI under a path such as
@@ -30,4 +31,5 @@ The UI must be at the root of its host. You can put a reverse proxy in front of 
 [port]: ../settings/server.mdx#port
 [monitoring]: ../monitoring.mdx
 [sign-in]: ./security.mdx#sign-in
+[no-auth]: ./security.mdx#no-auth
 [network-security]: ./security.mdx#network-security
