@@ -361,10 +361,10 @@ helm install recyclarr oci://ghcr.io/recyclarr/charts-dev/recyclarr \
   --version 0.0.0-master -f values.yaml
 ```
 
-The image tag moves with each build, but the chart's default `image.pullPolicy` is `IfNotPresent`,
-so a node keeps using the image it already pulled. Set `image.pullPolicy: Always` and restart the
-pod to get the latest build. Dev chart versions follow the same [retention][dev-builds] as dev
-images.
+Each dev chart is published with a build of its dev image and pins that build by digest: it sets
+`image.tag` to `<branch>@sha256:<digest>`. Upgrading to or applying a newly published dev chart
+changes the pod spec, so the pod rolls onto that build. Dev chart versions follow the same
+[retention][dev-builds] as dev images.
 
 [api-key]: ../../reference/server/security.mdx#api-key
 [schedule]: ../../reference/settings/server.mdx#schedule
