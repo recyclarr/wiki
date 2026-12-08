@@ -87,7 +87,10 @@ authorization code flow with PKCE. To set it up:
    same host as the web UI, or sign-in fails.
 
 1. Set the [OIDC variables][env-oidc] on the server: the issuer, the client ID and client secret
-   from the provider, and the redirect URL. Set an allowed user too, so that only you can sign in.
+   from the provider, and the redirect URL.
+
+1. Keep other users of the provider out, in either of two ways: limit the client to your user or
+   group in the identity provider, or set an [allowed user][env-oidc-allowed] in Recyclarr.
 
 1. Restart the server.
 
@@ -97,10 +100,9 @@ Recyclarr asks for the `openid`, `profile`, and `email` scopes. It authenticates
 with `client_secret_basic`, or with `client_secret_post` when the provider lists only that method.
 
 Without an allowed user, anyone the provider lets sign in to this client can sign in to Recyclarr
-and change your Sonarr and Radarr instances, and the server logs a warning at every startup. An
-allowed subject must match the provider's subject identifier exactly. An allowed email matches in
-any letter case, but only when the provider marks the address as verified. A provider that does not
-send `email_verified` never matches.
+and change your Sonarr and Radarr instances. An allowed subject must match the provider's subject
+identifier exactly. An allowed email matches in any letter case, but only when the provider marks
+the address as verified. A provider that does not send `email_verified` never matches.
 
 The server starts even when it cannot reach the provider; only sign-in fails. It logs each failed
 single sign-on as a warning with the reason. A sign-in must finish within 10 minutes, in the browser
@@ -271,6 +273,7 @@ spec:
 [env-sign-in]: ../env-vars.mdx#sign-in
 [env-session-days]: ../env-vars.mdx#auth-session-days
 [env-oidc]: ../env-vars.mdx#oidc
+[env-oidc-allowed]: ../env-vars.mdx#auth-oidc-allowed
 [env-auth-disabled]: ../env-vars.mdx#auth-disabled
 [web-ui]: ./web-ui.mdx
 [diagnostics]: ./api.mdx#diagnostics

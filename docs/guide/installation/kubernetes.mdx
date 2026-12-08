@@ -182,7 +182,8 @@ Each `auth.oidc` value sets one server variable:
 `helm install` fails if you set both. The chart reads them from the Secret's `client-id` and
 `client-secret` entries; set `existingSecretKey` under either one to use a different entry.
 `clientId` also takes the ID as a plain string, as in the example above, which works like `value`.
-Set `allowedSubject` or `allowedEmail` so that only you can sign in.
+To keep other users of the provider out, limit the client to your user or group in the provider, or
+set `allowedSubject` or `allowedEmail`.
 
 Some identity-provider operators, such as pocket-id-operator, write the client ID and the client
 secret into one Secret. Point both values at that Secret, with the entry names your operator uses:
