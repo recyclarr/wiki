@@ -102,13 +102,15 @@ The `auth` values decide how browsers [sign in to the web UI][sign-in]. Turn on 
 `auth.sessionDays` sets how many days a browser session can go unused before it ends
 ([`RECYCLARR_AUTH_SESSION_DAYS`][env-session-days]). `helm install` fails if it is less than 1.
 
-The password and the OIDC client secret work like `apiKey`: set either `existingSecret`, the name of
-a Secret you manage, or `value`, which makes the chart create a Secret. `existingSecretKey` names
-the entry in your Secret. The chart mounts each secret as a file under `/secrets`.
+The password and the OIDC client ID and client secret work like `apiKey`: set either
+`existingSecret`, the name of a Secret you manage, or `value`, which makes the chart create a
+Secret. `existingSecretKey` names the entry in your Secret. The chart mounts each one as a file
+under `/secrets`.
 
 The server reads sign-in settings only when it starts. `helm upgrade` restarts the pod when `auth`
-values change, including a secret set with `value`. After you change a password or client secret in
-a Secret you manage, restart the pod yourself or let [Reloader](#config-files) do it.
+values change, including a secret set with `value`. After you change a password, client ID, or
+client secret in a Secret you manage, restart the pod yourself or let [Reloader](#config-files) do
+it.
 
 The chart sets the server's `RECYCLARR_AUTH_` [environment variables][env-sign-in] from `auth`, so
 `helm install` fails if you set one in `env`. Keep them out of Secrets and ConfigMaps you load with
@@ -169,16 +171,35 @@ Each `auth.oidc` value sets one server variable:
 | Value            | Sets                                                                   |
 | ---------------- | ---------------------------------------------------------------------- |
 | `issuer`         | [`RECYCLARR_AUTH_OIDC_ISSUER`][env-oidc-issuer]                        |
-| `clientId`       | [`RECYCLARR_AUTH_OIDC_CLIENT_ID`][env-oidc-client-id]                  |
+| `clientId`       | [`RECYCLARR_AUTH_OIDC_CLIENT_ID_FILE`][env-oidc-files]                 |
 | `clientSecret`   | [`RECYCLARR_AUTH_OIDC_CLIENT_SECRET_FILE`][env-oidc-files]             |
 | `redirectUrl`    | [`RECYCLARR_AUTH_OIDC_REDIRECT_URL`][env-oidc-redirect-url]            |
 | `allowedSubject` | [`RECYCLARR_AUTH_OIDC_ALLOWED_SUBJECT`][env-oidc-allowed]              |
 | `allowedEmail`   | [`RECYCLARR_AUTH_OIDC_ALLOWED_EMAIL`][env-oidc-allowed]                |
 | `autoRedirect`   | [`RECYCLARR_AUTH_OIDC_AUTO_REDIRECT`][env-oidc-auto-redirect]          |
 
-`clientSecret` takes `existingSecret` or `value`, like the password. The chart reads it from the
-Secret's `client-secret` entry; set `auth.oidc.clientSecret.existingSecretKey` to use a different
-entry. Set `allowedSubject` or `allowedEmail` so that only you can sign in.
+`clientId` and `clientSecret` each take `existingSecret` or `value`, like the password, and
+`helm install` fails if you set both. The chart reads them from the Secret's `client-id` and
+`client-secret` entries; set `existingSecretKey` under either one to use a different entry.
+`clientId` also takes the ID as a plain string, as in the example above, which works like `value`.
+Set `allowedSubject` or `allowedEmail` so that only you can sign in.
+
+Some identity-provider operators, such as pocket-id-operator, write the client ID and the client
+secret into one Secret. Point both values at that Secret, with the entry names your operator uses:
+
+```yml
+auth:
+  oidc:
+    issuer: https://id.example.com
+    clientId:
+      existingSecret: recyclarr-oidc
+      existingSecretKey: client_id
+    clientSecret:
+      existingSecret: recyclarr-oidc
+      existingSecretKey: client_secret
+    redirectUrl: https://recyclarr.example.com/api/v1/auth/oidc/callback
+    allowedEmail: me@example.com
+```
 
 You can turn on a local user and OIDC together. Setting any `auth.oidc` value turns OIDC on.
 `helm install` fails if any of these is true:
@@ -588,8 +609,8 @@ If you write your own manifests, these are the parts the chart handles for you:
   `RECYCLARR_AUTH_DISABLED` is `true`. Without a `subPath` mount, Kubernetes updates the file when
   the Secret changes, and the server uses the new key without a restart.
 - Sign-in settings in the `RECYCLARR_AUTH_` [variables][env-sign-in], with the password and the OIDC
-  client secret in Secret volumes through `RECYCLARR_AUTH_PASSWORD_FILE` and
-  `RECYCLARR_AUTH_OIDC_CLIENT_SECRET_FILE`.
+  client ID and client secret in Secret volumes through `RECYCLARR_AUTH_PASSWORD_FILE`,
+  `RECYCLARR_AUTH_OIDC_CLIENT_ID_FILE`, and `RECYCLARR_AUTH_OIDC_CLIENT_SECRET_FILE`.
 - Config files mounted read-only under `/config`, a PersistentVolumeClaim for the
   [state directory][state-dir] (`RECYCLARR_STATE_DIR`), and a separate volume for the
   [data directory][data-dir] (`RECYCLARR_DATA_DIR`), which can be an `emptyDir`.
@@ -619,7 +640,6 @@ changes the pod spec, so the pod rolls onto that build. Dev chart versions follo
 [env-session-days]: ../../reference/env-vars.mdx#auth-session-days
 [oidc]: ../../reference/server/security.mdx#oidc
 [env-oidc-issuer]: ../../reference/env-vars.mdx#auth-oidc-issuer
-[env-oidc-client-id]: ../../reference/env-vars.mdx#auth-oidc-client-id
 [env-oidc-files]: ../../reference/env-vars.mdx#auth-oidc-files
 [env-oidc-redirect-url]: ../../reference/env-vars.mdx#auth-oidc-redirect-url
 [env-oidc-allowed]: ../../reference/env-vars.mdx#auth-oidc-allowed
