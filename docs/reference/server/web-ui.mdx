@@ -30,6 +30,12 @@ The UI must be at the root of its host. You can put a reverse proxy in front of 
 Browsers refuse to show the UI inside a frame on another page, so dashboards that embed apps in
 frames cannot show it. Open it in its own tab or window instead; see [Framing][framing].
 
+The UI's light or dark theme, set on the Settings page (`/settings`), belongs to the browser. The
+server does not store it, so each browser and device keeps its own choice, and a browser with no
+choice follows the device's light or dark setting. The browser also keeps a separate choice for each
+address, so `http://localhost:7982/` and `http://<host>:7982/` can differ. Clearing the browser's
+data for the site removes the choice.
+
 [bind-address]: ../settings/server.mdx#bind-address
 [port]: ../settings/server.mdx#port
 [monitoring]: ../monitoring.mdx
