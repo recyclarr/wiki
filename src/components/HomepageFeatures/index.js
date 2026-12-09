@@ -12,8 +12,13 @@ const FeatureList = [
   {
     title: "Multi-Instance Management",
     icon: "mdi:server-network",
+    description: "Sync any number of Sonarr and Radarr instances, set up in YAML or in the web UI",
+  },
+  {
+    title: "Web UI",
+    icon: "mdi:web",
     description:
-      "Configure and manage multiple Sonarr and Radarr instances from a single YAML file",
+      "See what needs attention, manage and sync instances, and review what each sync changed from your browser",
   },
   {
     title: "Template Library",

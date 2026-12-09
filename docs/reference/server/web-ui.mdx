@@ -18,6 +18,16 @@ go to the server's address in a browser:
 The UI requires you to [sign in][sign-in] with a username and password, or through an identity
 provider, as set up on the server. In [no-auth mode][no-auth], it opens without sign-in.
 
+![Recyclarr web UI Overview page](/img/screenshots/overview-desktop.webp)
+
+The UI also works in a phone's browser:
+
+<img
+  src={require('@site/static/img/screenshots/overview-phone.webp').default}
+  alt="Recyclarr web UI Overview page on a phone"
+  width="300"
+/>
+
 Each page has its own URL, so you can bookmark a page or open it in a new tab. `/` takes you to
 `/overview`. When you open a page without being signed in, the browser goes to `/sign-in` and
 returns to that page after you sign in. If you sign in from `/sign-in` itself, you go to

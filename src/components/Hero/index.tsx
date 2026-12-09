@@ -24,6 +24,13 @@ export default function Hero() {
             View on GitHub
           </Link>
         </div>
+        <img
+          src="/img/screenshots/overview-desktop.webp"
+          alt="Recyclarr web UI Overview page"
+          width={1000}
+          height={640}
+          className={styles.screenshot}
+        />
         <div className={styles.supportedServices}>
           <div className={styles.serviceItem}>
             <div className={styles.serviceLabel}>Sonarr</div>
