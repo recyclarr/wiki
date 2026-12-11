@@ -74,7 +74,10 @@ overrides [`server.base_url`][base-url] in `cli.yml`. The value must be an absol
 export RECYCLARR_SERVER_URL="http://localhost:7982"
 ```
 
-The Docker image sets this variable so that `docker exec` commands use the container's server.
+The Docker image sets this variable to `http://127.0.0.1:7982`, its own server, so that
+`docker exec` commands use the container's server. When the container runs any command other than
+the server, such as a [one-off command][docker-one-off], the image clears this variable, including a
+value you set on the container, so the CLI starts an [ephemeral server][ephemeral].
 
 ## `RECYCLARR_API_KEY` {/*#api-key*/}
 
@@ -276,3 +279,4 @@ See [no-color.org](https://no-color.org/) for more information about this standa
 [ephemeral]: ./server/running.mdx#ephemeral
 [cli-api-key]: ./cli-settings.mdx#api-key
 [otel]: ./monitoring.mdx#opentelemetry
+[docker-one-off]: ../guide/installation/docker.mdx#one-off

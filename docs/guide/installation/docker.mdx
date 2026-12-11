@@ -391,10 +391,15 @@ docker exec recyclarr recyclarr sync
 
 The scheduler can also start syncs through the [HTTP API](#http-api) instead.
 
+To avoid keeping a server running between syncs, have the scheduler start a
+[one-off container](#one-off) for each sync. A one-off container ignores the schedule setting, so it
+needs no change to `settings.yml`.
+
 ## Running CLI Commands {/*#cli*/}
 
 The image includes the `recyclarr` CLI. Run it with `docker exec` while the container is running.
-The CLI sends each command to the server in the same container, so the server must be running. See
+The CLI sends each command to the server in the same container, so the server must be running. To
+run a command without a running server, use a [one-off container](#one-off). See
 [Running the Server][running] for how the CLI and server work together.
 
 Using Docker Compose:
@@ -424,6 +429,39 @@ docker exec recyclarr recyclarr config create -t hd-bluray-web
 
 Syncs you start this way wait in the same queue as scheduled syncs. See the [CLI reference][cli] for
 all commands.
+
+## One-Off Runs {/*#one-off*/}
+
+A one-off container runs one CLI command and exits, with no server left running. Put `recyclarr` and
+the command after the image name:
+
+```bash
+docker run --rm --network recyclarr -v ./config:/config \
+  ghcr.io/recyclarr/recyclarr:9 recyclarr sync
+```
+
+The CLI starts its own [ephemeral server][ephemeral] inside the container, runs the command, and
+stops that server. The container exits with the command's exit code (see [`sync`][sync-exit]), so
+cron, a systemd timer, or a [Kubernetes CronJob][k8s-one-off] can run it on a schedule and tell when
+a run failed. Like the server, the container needs network access to Sonarr and Radarr; this example
+joins the `recyclarr` network from the [compose example](#docker-compose-example).
+
+The ephemeral server needs no API key. It has no sync schedule, web UI, health probes, or metrics,
+keeps no job history, and syncs only the instances in your YAML files. See
+[Ephemeral Server][ephemeral] for details.
+
+Mount `/config` from a directory that you keep between runs. The [state directory][state-dir] inside
+it holds the sync state that tells Recyclarr which Sonarr and Radarr resources it created.
+
+:::warning
+
+A one-off container cannot use the same `/config` as a running Recyclarr server, including
+`docker compose run` on the service of a running server. The server locks its data and state
+directories, so the one-off run stops with
+`Cannot lock ... Another Recyclarr server may be using it.` To run a command on a running server,
+use [`docker exec`](#cli).
+
+:::
 
 ## HTTP API {/*#http-api*/}
 
@@ -484,6 +522,20 @@ See the [Troubleshooting](../troubleshooting/errors-warnings.mdx#docker) page.
 
 ## Advanced Configuration {/*#advanced-configuration*/}
 
+### Server Launch Options {/*#server-options*/}
+
+The container runs the command that follows the image name, or `command` in Docker Compose. Without
+one, it runs the server, `recyclarr-server`. To start the server with
+[launch options][server-options], name it yourself:
+
+```yml
+services:
+  recyclarr:
+    image: ghcr.io/recyclarr/recyclarr:9
+    command: recyclarr-server --log-level Debug
+    # ...
+```
+
 ### Read-Only Container {/*#read-only-container*/}
 
 For additional security, the [container filesystem can be made read-only][read_only]. This requires
@@ -537,6 +589,11 @@ services:
 [web-ui]: ../../reference/server/web-ui.mdx
 [schedule]: ../../reference/settings/server.mdx#schedule
 [running]: ../../reference/server/running.mdx
+[ephemeral]: ../../reference/server/running.mdx#ephemeral
+[server-options]: ../../reference/server/running.mdx
+[state-dir]: ../file-structure.mdx#state-directory
+[k8s-one-off]: ./kubernetes.mdx#one-off
+[sync-exit]: ../../cli/sync.mdx#description
 [schedule-cron]: ../../reference/settings/server.mdx#schedule-cron
 [cli]: ../../cli/index.mdx
 [api]: /api

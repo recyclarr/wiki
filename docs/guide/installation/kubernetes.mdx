@@ -618,6 +618,40 @@ If you write your own manifests, these are the parts the chart handles for you:
 - One replica with the `Recreate` strategy.
 - Optionally, an Ingress or HTTPRoute that sends the whole path (`/`) of a host to port `7982`.
 
+## Run-Once Jobs {/*#one-off*/}
+
+The chart runs only a persistent server and has no CronJob mode. To sync on a schedule with no
+server running in between, write your own CronJob that runs the Recyclarr image as a
+[one-off container][docker-one-off] with these arguments:
+
+```yml
+args: [recyclarr, sync]
+```
+
+The CLI starts an [ephemeral server][ephemeral] in the container, syncs the instances in your
+configuration files, and exits with the [exit code][sync-exit] of `sync`, so the Job fails when the
+sync fails. The container needs no API key, ports, or probes. The ephemeral server has no management
+port, and its API listens only inside the container.
+
+The job needs:
+
+- Your configuration files under `/config`, and the Sonarr and Radarr API keys they read, the same
+  as the server.
+- A PersistentVolumeClaim for the [state directory][state-dir] (`RECYCLARR_STATE_DIR`) that stays
+  between runs. It holds the sync state that tells Recyclarr which Sonarr and Radarr resources it
+  created. Uninstalling the chart keeps its state claim, so a job can take it over once the server
+  is gone.
+- A writable [data directory][data-dir] (`RECYCLARR_DATA_DIR`). With an `emptyDir`, every run
+  downloads the guides again; a claim keeps the cached copy.
+- A writable `/tmp` when the root filesystem is read-only.
+- Memory for the CLI and a server, because each run starts both. See [Resources](#resources) for a
+  server's measured use during a sync.
+
+The ephemeral server locks the data and state directories like any server. A run that overlaps
+another run, or that shares either directory with a running server, stops with
+`Cannot lock ... Another Recyclarr server may be using it.` Set `concurrencyPolicy: Forbid` so runs
+never overlap.
+
 ## Dev Chart {/*#dev-chart*/}
 
 Each [dev image][dev-builds] has a matching dev chart. These are extremely unstable and not for
@@ -661,4 +695,7 @@ changes the pod spec, so the pod rolls onto that build. Dev chart versions follo
 [monitoring]: ../../reference/monitoring.mdx
 [otel]: ../../reference/monitoring.mdx#opentelemetry
 [dev-builds]: ./docker.mdx#dev-builds
+[docker-one-off]: ./docker.mdx#one-off
+[ephemeral]: ../../reference/server/running.mdx#ephemeral
+[sync-exit]: ../../cli/sync.mdx#description
 [reloader]: https://github.com/stakater/Reloader

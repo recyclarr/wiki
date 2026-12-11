@@ -30,8 +30,8 @@ set, CLI commands send their work to this server instead of starting their own. 
 absolute URL that starts with `http://` or `https://`.
 
 The [`RECYCLARR_SERVER_URL`][env-server-url] environment variable overrides this setting when it is
-set to a non-empty value. The Docker image sets that variable, so the CLI in the container always
-uses the container's server.
+set to a non-empty value. The Docker image sets that variable, so `docker exec` commands use the
+container's server.
 
 ## `server.api_key` {/*#api-key*/}
 

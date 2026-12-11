@@ -43,7 +43,7 @@ A persistent server needs an [API key][api-key] and does not start without one, 
 
 For CLI commands to use a persistent server, set [`server.base_url`][base-url] in `cli.yml` or set
 the [`RECYCLARR_SERVER_URL`][env-server-url] environment variable. The Docker image sets the
-variable for you.
+variable for `docker exec` commands.
 
 ## Ephemeral Server {/*#ephemeral*/}
 
@@ -55,8 +55,12 @@ keep its jobs after it stops. It syncs only the instances in your YAML files, ne
 [data directory][data-dir] and sends notifications. It downloads guide data only when its cached
 copy is [out of date][provider-updates], so most commands start without network access.
 
-This is the default when you run `recyclarr` outside Docker without any extra setup. You do not need
-to set an API key: the CLI creates a new one-time key for each command and gives it to the ephemeral
+The ephemeral server still writes [sync state][sync-state] to the [state directory][state-dir], so
+keep that directory between commands.
+
+This is the default when you run `recyclarr` outside Docker without any extra setup, and in a Docker
+container that runs a [one-off command][docker-one-off] instead of the server. You do not need to
+set an API key: the CLI creates a new one-time key for each command and gives it to the ephemeral
 server.
 
 ## Configuration Changes {/*#config-changes*/}
@@ -112,3 +116,5 @@ apply to the next command.
 [diagnostics]: ./api.mdx#diagnostics
 [instance-checks]: ./instances.mdx#instance-checks
 [api-instances]: ./instances.mdx#api-instances
+[sync-state]: ../../guide/troubleshooting/state.mdx
+[docker-one-off]: ../../guide/installation/docker.mdx#one-off

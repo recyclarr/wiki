@@ -89,12 +89,17 @@ the same ones refuses to start. This usually happens when you run a CLI command 
 CLI starts its own ephemeral server, which collides with the running one. Set `server.base_url` to
 the running server's address, or stop that server.
 
+In Docker, it happens when a [one-off container][docker-one-off] uses the same `/config` as a
+running server. Run the command in the server's container with `docker exec` instead, or stop the
+server first.
+
 To run two servers on purpose, give each one its own [`RECYCLARR_DATA_DIR`][data-dir] and
 [`RECYCLARR_STATE_DIR`][state-dir].
 
 [cli-base-url]: ../../reference/cli-settings.mdx#base-url
 [data-dir]: ../../reference/env-vars.mdx#data-dir
 [state-dir]: ../../reference/env-vars.mdx#state-dir
+[docker-one-off]: ../installation/docker.mdx#one-off
 
 </details>
 
