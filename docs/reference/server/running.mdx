@@ -58,10 +58,10 @@ copy is [out of date][provider-updates], so most commands start without network 
 The ephemeral server still writes [sync state][sync-state] to the [state directory][state-dir], so
 keep that directory between commands.
 
-This is the default when you run `recyclarr` outside Docker without any extra setup, and in a Docker
-container that runs a [one-off command][docker-one-off] instead of the server. You do not need to
-set an API key: the CLI creates a new one-time key for each command and gives it to the ephemeral
-server.
+This is the default when you run `recyclarr` outside Docker without any extra setup, in a Docker
+container that runs a [one-off command][docker-one-off] instead of the server, and in the Helm
+chart's [CronJob mode][helm-cronjob]. You do not need to set an API key: the CLI creates a new
+one-time key for each command and gives it to the ephemeral server.
 
 ## Configuration Changes {/*#config-changes*/}
 
@@ -97,6 +97,7 @@ apply to the next command.
 [api]: /api
 [docker]: ../../guide/installation/docker.mdx
 [helm]: ../../guide/installation/kubernetes.mdx
+[helm-cronjob]: ../../guide/installation/kubernetes.mdx#cronjob
 [serve]: ../../cli/serve.mdx
 [schedule]: ../settings/server.mdx#schedule
 [server-settings]: ../settings/server.mdx

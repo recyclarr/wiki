@@ -442,9 +442,10 @@ docker run --rm --network recyclarr -v ./config:/config \
 
 The CLI starts its own [ephemeral server][ephemeral] inside the container, runs the command, and
 stops that server. The container exits with the command's exit code (see [`sync`][sync-exit]), so
-cron, a systemd timer, or a [Kubernetes CronJob][k8s-one-off] can run it on a schedule and tell when
-a run failed. Like the server, the container needs network access to Sonarr and Radarr; this example
-joins the `recyclarr` network from the [compose example](#docker-compose-example).
+cron or a systemd timer can run it on a schedule and tell when a run failed. In Kubernetes, the Helm
+chart's [CronJob mode][k8s-cronjob] runs syncs this way. Like the server, the container needs
+network access to Sonarr and Radarr; this example joins the `recyclarr` network from the
+[compose example](#docker-compose-example).
 
 The ephemeral server needs no API key. It has no sync schedule, web UI, health probes, or metrics,
 keeps no job history, and syncs only the instances in your YAML files. See
@@ -592,7 +593,7 @@ services:
 [ephemeral]: ../../reference/server/running.mdx#ephemeral
 [server-options]: ../../reference/server/running.mdx
 [state-dir]: ../file-structure.mdx#state-directory
-[k8s-one-off]: ./kubernetes.mdx#one-off
+[k8s-cronjob]: ./kubernetes.mdx#cronjob
 [sync-exit]: ../../cli/sync.mdx#description
 [schedule-cron]: ../../reference/settings/server.mdx#schedule-cron
 [cli]: ../../cli/index.mdx

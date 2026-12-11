@@ -1,11 +1,12 @@
 ---
 title: Kubernetes (Helm)
 sidebar_position: 2.5
-description: Run the Recyclarr server in Kubernetes with the official Helm chart
+description: Run the Recyclarr server or scheduled syncs in Kubernetes with the official Helm chart
 ---
 
-Recyclarr has an official Helm chart that runs the Recyclarr server in Kubernetes. It is published
-to the GitHub Container Registry as an OCI chart:
+Recyclarr has an official Helm chart that runs the Recyclarr server in Kubernetes, or a CronJob that
+[syncs on a schedule](#cronjob) with no server. It is published to the GitHub Container Registry as
+an OCI chart:
 
 ```txt
 oci://ghcr.io/recyclarr/charts/recyclarr
@@ -72,8 +73,8 @@ mode.
 ## API Key {/*#api-key*/}
 
 Unless [no-auth mode](#no-auth) is on, the server does not start without an [API key][api-key], so
-the chart requires one. Set exactly one of these; `helm install` fails if you set both, or neither
-without `auth.disabled`:
+the chart requires one. A [CronJob](#cronjob) runs no server and takes no key. Set exactly one of
+these; `helm install` fails if you set both, or neither without `auth.disabled`:
 
 - `apiKey.existingSecret`: the name of a Secret you manage, for example one created by hand or by
   External Secrets Operator. The chart reads the key from the Secret's `api-key` entry. Set
@@ -266,6 +267,9 @@ deploymentAnnotations:
 
 Reloader then restarts the pod when a ConfigMap or Secret the pod uses changes.
 
+A [CronJob](#cronjob) needs neither: each run starts a new pod, which reads the current files,
+Secrets, and environment variables.
+
 ## Environment Variables {/*#env*/}
 
 `env` and `envFrom` add environment variables to the container, usually Sonarr and Radarr API keys
@@ -422,10 +426,101 @@ need them.
 
 :::warning
 
-Changing `controller.kind` on an installed release also changes the claim names, so the server
-starts with new, empty claims. The old claims stay, except a data claim the chart created for a
-Deployment, which Helm deletes. To keep your sync state, set `persistence.state.existingClaim` to
-the old state claim.
+Changing `controller.kind` between StatefulSet and Deployment or CronJob on an installed release
+also changes the claim names, so Recyclarr starts with new, empty claims. The old claims stay,
+except a data claim the chart created for a Deployment or CronJob, which Helm deletes. To keep your
+sync state, set `persistence.state.existingClaim` to the old state claim.
+
+:::
+
+## Scheduled Syncs Without a Server {/*#cronjob*/}
+
+Set `controller.kind: CronJob` to sync on a schedule with no server running between syncs. The chart
+then creates a CronJob instead of the server. Each run is a Job that runs `recyclarr sync` with its
+own [ephemeral server][ephemeral] inside the container, syncs the instances in your configuration
+files, and exits. The Job fails when the sync fails (see the [exit code][sync-exit] of `sync`).
+
+Start from the [example](#example), remove `apiKey` and `settings`, and add:
+
+```yml
+controller:
+  kind: CronJob
+cronJob:
+  schedule: 0 4 * * *
+  timeZone: America/Santiago
+persistence:
+  data:
+    enabled: true
+```
+
+`helm install` prints the schedule and the commands to start a sync now and to read the output of a
+run. To start a sync without waiting for the schedule, create a Job from the CronJob with a unique
+name, then follow its logs:
+
+```bash
+job=recyclarr-manual-$(date +%s)
+kubectl create job --from=cronjob/recyclarr "$job"
+kubectl logs --follow "job/$job"
+```
+
+To read the output of scheduled runs, list the run pods by the chart's labels, then read the logs of
+one:
+
+```bash
+kubectl get pods --selector app.kubernetes.io/name=recyclarr,app.kubernetes.io/instance=recyclarr
+kubectl logs <pod>
+```
+
+To get the web UI and monitoring later, change the same release to `controller.kind: Deployment`.
+Deployment and CronJob use the same claims, so the server keeps the sync state of the runs.
+
+### Values {/*#cronjob-values*/}
+
+| Value                  | Default     | Description                                                     |
+| ---------------------- | ----------- | --------------------------------------------------------------- |
+| `cronJob.schedule`     | `0 0 * * *` | Standard 5-field cron expression                                |
+| `cronJob.timeZone`     | none        | IANA time zone; none uses the kube-controller-manager time zone |
+| `cronJob.suspend`      | `false`     | `true` starts no new runs; a run already going finishes         |
+| `cronJob.backoffLimit` | `0`         | Retries of a failed run                                         |
+
+The server's [schedule][schedule] in `settings.yml` does not apply to a CronJob, and `cronJob`
+values do not apply to a server. Each retry syncs against Sonarr and Radarr again, so by default a
+failed sync is reported without a retry.
+
+A run never starts while the previous one is still going: the chart sets
+`concurrencyPolicy: Forbid`, because a second run would stop on the lock the first holds on the
+state and data directories. The Job history limits are the Kubernetes defaults.
+
+Every run syncs all instances in your configuration files, and no value passes other arguments to
+the CLI. To leave an instance out, set [`enabled: false`][instance-enabled] on it.
+
+### Differences From the Server {/*#cronjob-differences*/}
+
+A CronJob has no web UI, HTTP API, sign-in, or metrics, so the chart creates no Service and no test
+for `helm test`. `helm install` fails and names each value you set that needs the server: `apiKey`,
+any `auth` value, and `enabled` under `ingress`, `httpRoute`, `serviceMonitor`, `prometheusRule`, or
+`grafanaDashboard`. The chart ignores `service` and `controller.podManagementPolicy`.
+
+Everything else works as it does for the server: [configuration files](#config-files),
+[environment variables](#env), [extra volumes](#extra-volumes), init and extra containers, security
+contexts, [resources](#resources), and pod placement values such as `nodeSelector`.
+
+[Storage](#storage) defaults do not change. Set `persistence.data.enabled: true`, as in the example
+above, so that runs reuse the downloaded guides instead of downloading them each time. With
+`persistence.state.enabled: false`, every run starts without sync state, so Recyclarr no longer
+knows which Sonarr and Radarr resources it created; `helm install` prints a warning.
+
+:::warning[Claims stay unbound until the first run]
+
+A claim the chart creates is not used until the first run. With a StorageClass that binds a claim
+only when a pod first uses it (`volumeBindingMode: WaitForFirstConsumer`, such as k3s `local-path`),
+`helm install --wait` and Flux HelmReleases, which wait by default, time out. Argo CD shows such
+claims as Progressing. Do one of these:
+
+- Install without waiting. In Flux, set `install.disableWait` and `upgrade.disableWait`.
+- Use a StorageClass that binds claims immediately.
+- Set `persistence.*.existingClaim` to claims you create outside the release.
+- Start a run with the `kubectl create job` command above as soon as the CronJob exists.
 
 :::
 
@@ -439,7 +534,8 @@ none. `helm install` prints the exact command for your release:
 kubectl exec deploy/recyclarr -- recyclarr sync --preview
 ```
 
-With `controller.kind: StatefulSet`, use `statefulset/recyclarr` in place of `deploy/recyclarr`.
+With `controller.kind: StatefulSet`, use `statefulset/recyclarr` in place of `deploy/recyclarr`. A
+[CronJob](#cronjob) has no server pod to run commands in.
 
 ## Opening the Web UI {/*#web-ui*/}
 
@@ -565,6 +661,9 @@ resources:
 It sets no CPU limit, because a CPU limit slows the first guide download, and the startup probe
 gives that download 5 minutes.
 
+In a [CronJob](#cronjob), each run holds the CLI and an ephemeral server in one container, and
+`resources` applies to that container.
+
 ## Other Values {/*#other-values*/}
 
 The chart runs one replica, because only one server can use the state volume at a time. A Deployment
@@ -580,9 +679,11 @@ keeps one that fails, so you can read its logs, until the next test run.
 `initContainers` and `extraContainers` add init containers and sidecars, using the standard
 Kubernetes container spec. They can mount the chart's volumes by name (`data`, `state`, `tmp`,
 `configs`, `includes`, `settings`) and any [extra volumes](#extra-volumes). The chart applies no
-security context to them, so set one yourself if your namespace enforces a Pod Security profile.
+security context to them, so set one yourself if your namespace enforces a Pod Security profile. In
+a [CronJob](#cronjob), a sidecar in `extraContainers` that keeps running keeps the Job from
+finishing. Run it as a native sidecar instead: an init container with `restartPolicy: Always`.
 
-`deploymentAnnotations` and `deploymentLabels` apply to the Deployment or StatefulSet, and
+`deploymentAnnotations` and `deploymentLabels` apply to the Deployment, StatefulSet, or CronJob, and
 `podAnnotations` and `podLabels` apply to the pod. Chart labels take precedence over both label
 values.
 
@@ -618,39 +719,9 @@ If you write your own manifests, these are the parts the chart handles for you:
 - One replica with the `Recreate` strategy.
 - Optionally, an Ingress or HTTPRoute that sends the whole path (`/`) of a host to port `7982`.
 
-## Run-Once Jobs {/*#one-off*/}
-
-The chart runs only a persistent server and has no CronJob mode. To sync on a schedule with no
-server running in between, write your own CronJob that runs the Recyclarr image as a
-[one-off container][docker-one-off] with these arguments:
-
-```yml
-args: [recyclarr, sync]
-```
-
-The CLI starts an [ephemeral server][ephemeral] in the container, syncs the instances in your
-configuration files, and exits with the [exit code][sync-exit] of `sync`, so the Job fails when the
-sync fails. The container needs no API key, ports, or probes. The ephemeral server has no management
-port, and its API listens only inside the container.
-
-The job needs:
-
-- Your configuration files under `/config`, and the Sonarr and Radarr API keys they read, the same
-  as the server.
-- A PersistentVolumeClaim for the [state directory][state-dir] (`RECYCLARR_STATE_DIR`) that stays
-  between runs. It holds the sync state that tells Recyclarr which Sonarr and Radarr resources it
-  created. Uninstalling the chart keeps its state claim, so a job can take it over once the server
-  is gone.
-- A writable [data directory][data-dir] (`RECYCLARR_DATA_DIR`). With an `emptyDir`, every run
-  downloads the guides again; a claim keeps the cached copy.
-- A writable `/tmp` when the root filesystem is read-only.
-- Memory for the CLI and a server, because each run starts both. See [Resources](#resources) for a
-  server's measured use during a sync.
-
-The ephemeral server locks the data and state directories like any server. A run that overlaps
-another run, or that shares either directory with a running server, stops with
-`Cannot lock ... Another Recyclarr server may be using it.` Set `concurrencyPolicy: Forbid` so runs
-never overlap.
+For your own CronJob, run the image as a [one-off container][docker-one-off] with
+`args: [recyclarr, sync]`. It needs the same configuration files and volumes, but no API key, ports,
+or probes.
 
 ## Dev Chart {/*#dev-chart*/}
 
@@ -696,6 +767,7 @@ changes the pod spec, so the pod rolls onto that build. Dev chart versions follo
 [otel]: ../../reference/monitoring.mdx#opentelemetry
 [dev-builds]: ./docker.mdx#dev-builds
 [docker-one-off]: ./docker.mdx#one-off
+[instance-enabled]: ../../reference/configuration/basic.mdx#enabled
 [ephemeral]: ../../reference/server/running.mdx#ephemeral
 [sync-exit]: ../../cli/sync.mdx#description
 [reloader]: https://github.com/stakater/Reloader
