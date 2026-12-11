@@ -128,6 +128,10 @@ Limits: 2,000 static + 100 dynamic redirects, 1,000 chars per rule.
 Target audience: Beginners to Recyclarr. Lead with outcomes, simple examples first. Never use "SQP"
 in examples - those quality profile names are intentionally undocumented.
 
+Kubernetes content assumes readers who know Kubernetes. Explain what Recyclarr needs from each piece
+and how it behaves; readers build the manifests. MUST NOT write complete manifests; a short fragment
+is fine when it shows a Recyclarr-specific value.
+
 ## Documentation Principles
 
 ### Document Type Separation
@@ -183,7 +187,7 @@ Use admonitions sparingly - only when behavior is non-obvious or has important i
 - Link selectively - each link adds cognitive load. On first mention: Recyclarr concepts link to
   reference pages, Sonarr/Radarr to official docs, TRaSH Guides to their site
 - State prerequisites at page start; define acronyms on first use
-- Provide complete, runnable YAML examples - not fragments requiring assembly
+- Provide complete, runnable Recyclarr configuration examples - not fragments requiring assembly
 - State expected outcomes after significant steps
 
 ### Single Source of Truth
