@@ -476,12 +476,14 @@ Deployment and CronJob use the same claims, so the server keeps the sync state o
 
 ### Values {/*#cronjob-values*/}
 
-| Value                  | Default     | Description                                                     |
-| ---------------------- | ----------- | --------------------------------------------------------------- |
-| `cronJob.schedule`     | `0 0 * * *` | Standard 5-field cron expression                                |
-| `cronJob.timeZone`     | none        | IANA time zone; none uses the kube-controller-manager time zone |
-| `cronJob.suspend`      | `false`     | `true` starts no new runs; a run already going finishes         |
-| `cronJob.backoffLimit` | `0`         | Retries of a failed run                                         |
+| Value                                | Default     | Description                                                     |
+| ------------------------------------ | ----------- | --------------------------------------------------------------- |
+| `cronJob.schedule`                   | `0 0 * * *` | Standard 5-field cron expression                                |
+| `cronJob.timeZone`                   | none        | IANA time zone; none uses the kube-controller-manager time zone |
+| `cronJob.suspend`                    | `false`     | `true` starts no new runs; a run already going finishes         |
+| `cronJob.backoffLimit`               | `0`         | Retries of a failed run                                         |
+| `cronJob.successfulJobsHistoryLimit` | none        | Successful runs to keep; none uses the Kubernetes default (`3`) |
+| `cronJob.failedJobsHistoryLimit`     | none        | Failed runs to keep; none uses the Kubernetes default (`1`)     |
 
 The server's [schedule][schedule] in `settings.yml` does not apply to a CronJob, and `cronJob`
 values do not apply to a server. Each retry syncs against Sonarr and Radarr again, so by default a
@@ -489,7 +491,13 @@ failed sync is reported without a retry.
 
 A run never starts while the previous one is still going: the chart sets
 `concurrencyPolicy: Forbid`, because a second run would stop on the lock the first holds on the
-state and data directories. The Job history limits are the Kubernetes defaults.
+state and data directories. Kubernetes deletes the oldest finished runs, with their pods and logs,
+beyond the history limits. Raise `cronJob.failedJobsHistoryLimit` to keep the logs of more failed
+runs.
+
+With [`schedulingGates`](#other-values), the pod of every run starts gated. A run still waiting on
+its gates counts as going, so it keeps later scheduled runs from starting until the gates are
+removed.
 
 Every run syncs all instances in your configuration files, and no value passes other arguments to
 the CLI. To leave an instance out, set [`enabled: false`][instance-enabled] on it.
@@ -686,6 +694,11 @@ finishing. Run it as a native sidecar instead: an init container with `restartPo
 `deploymentAnnotations` and `deploymentLabels` apply to the Deployment, StatefulSet, or CronJob, and
 `podAnnotations` and `podLabels` apply to the pod. Chart labels take precedence over both label
 values.
+
+`schedulingGates` takes the standard pod scheduling gates, a list of `name` entries, for every
+`controller.kind`. Kubernetes keeps the pod unscheduled until another controller removes each gate,
+for example one that waits for Sonarr and Radarr to be up so that a sync does not fail on them. See
+[CronJob values](#cronjob-values) for how gates delay scheduled runs.
 
 Other values follow common Helm chart conventions: `image`, `imagePullSecrets`, `nameOverride`,
 `fullnameOverride`, `serviceAccount`, `podSecurityContext`, `securityContext`, `priorityClassName`,
