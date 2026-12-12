@@ -37,10 +37,40 @@ During sync, the progress table shows status for each instance and pipeline:
 | `--`   | grey   | Not run (blocked by a dependency, or not needed) |
 
 The row prefix shows the overall status of the instance. If it shows `~` or `✗`, check
-**Sync Diagnostics** after the progress table for details.
+**Not Synced** after the progress table for what did not sync, and **Sync Diagnostics** after that
+for why.
 
 Sync Diagnostics also lists [server diagnostics][server-diagnostics]: problems with the server
 itself, such as a deprecated setting, that appear after every sync until you fix them.
+
+## Not Synced {/*#not-synced*/}
+
+After a sync, **Not Synced** lists each instance where something did not sync, with one row per
+pipeline. A [preview][preview] titles it **Would Not Sync**. Each row shows one of:
+
+- The names of the items that did not sync, with their count after the pipeline name
+- `None; blocked by <pipeline>`: the pipeline did not run because a pipeline it depends on did not
+  fully succeed
+- `None (see Errors)` or `Some items (see Errors)`: the pipeline failed or partly failed, and no
+  error names the items
+
+Some instances show a note instead of rows:
+
+- `Nothing synced (see Errors)`: nothing synced on the instance
+- `Not run; the sync stopped early (see Errors)`: an unexpected error stopped the sync before it
+  reached the instance
+
+When an unexpected error stopped an instance partway, its rows end with
+`Stopped by an unexpected error; later steps did not run (see Errors)`. The errors in Sync
+Diagnostics say why each item did not sync.
+
+With [`--log`][log], the same list appears as warnings: one line per instance and pipeline, listing
+that pipeline's items, and one line per note. For the [example](#example) below:
+
+```txt
+[2026-12-12 08:57:42 WRN] [radarr] Not synced: Custom Formats (1): 3D
+[2026-12-12 08:57:42 WRN] [radarr] Not synced: Quality Profiles: None; blocked by Custom Formats
+```
 
 ## Example {/*#example*/}
 
@@ -67,9 +97,16 @@ The `radarr` instance shows:
 The `shows` and `sonarr` instances each updated one custom format. Quality Sizes shows `--` for
 `sonarr` because that instance runs Sonarr v5, where Quality Profiles syncs the sizes instead.
 
-The row prefix `~` on `radarr` means something did not sync. Check Sync Diagnostics for details:
+The row prefix `~` on `radarr` means something did not sync. Not Synced lists what was left out, and
+Sync Diagnostics explains why:
 
 ```txt
+╭─Not Synced───────────────────────────────────────────────────────────────────╮
+│ radarr                                                                       │
+│   Custom Formats (1)  3D                                                     │
+│   Quality Profiles    None; blocked by Custom Formats                        │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
 ╭─Sync Diagnostics─────────────────────────────────────────────────────────────╮
 │ Errors                                                                       │
 │ ──────                                                                       │
@@ -86,3 +123,5 @@ update. Delete or rename one of them in Radarr, then sync again. See
 
 [ambiguous-matches]: ./troubleshooting/state.mdx#ambiguous-matches
 [server-diagnostics]: ../reference/server/api.mdx#diagnostics
+[preview]: ../cli/sync.mdx#preview
+[log]: ../cli/common.mdx#log-arg

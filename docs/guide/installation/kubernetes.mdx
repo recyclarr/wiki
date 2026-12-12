@@ -436,9 +436,10 @@ sync state, set `persistence.state.existingClaim` to the old state claim.
 ## Scheduled Syncs Without a Server {/*#cronjob*/}
 
 Set `controller.kind: CronJob` to sync on a schedule with no server running between syncs. The chart
-then creates a CronJob instead of the server. Each run is a Job that runs `recyclarr sync` with its
-own [ephemeral server][ephemeral] inside the container, syncs the instances in your configuration
-files, and exits. The Job fails when the sync fails (see the [exit code][sync-exit] of `sync`).
+then creates a CronJob instead of the server. Each run is a Job that runs `recyclarr sync --log`
+with its own [ephemeral server][ephemeral] inside the container, syncs the instances in your
+configuration files, and exits. The Job fails when the sync fails (see the [exit code][sync-exit] of
+`sync`).
 
 Start from the [example](#example), remove `apiKey` and `settings`, and add:
 
@@ -469,6 +470,16 @@ one:
 ```bash
 kubectl get pods --selector app.kubernetes.io/name=recyclarr,app.kubernetes.io/instance=recyclarr
 kubectl logs <pod>
+```
+
+Because of [`--log`][log], a run's log holds timestamped lines with a level (`INF`, `WRN`, `ERR`)
+instead of the tables and panels a terminal shows, so `grep` and the level filters of log tools such
+as Loki work on it. Each instance gets a status line. A warning per pipeline then lists the items
+that [did not sync][not-synced], and each error gets its own line:
+
+```txt
+[2026-12-12 08:57:42 INF] Instance radarr finished with status Partial; changes: none
+[2026-12-12 08:57:42 WRN] [radarr] Not synced: Quality Profiles (3): HD Bluray + WEB, HD Bluray + WEB sans Lang, HD WEB
 ```
 
 To get the web UI and monitoring later, change the same release to `controller.kind: Deployment`.
@@ -733,8 +744,8 @@ If you write your own manifests, these are the parts the chart handles for you:
 - Optionally, an Ingress or HTTPRoute that sends the whole path (`/`) of a host to port `7982`.
 
 For your own CronJob, run the image as a [one-off container][docker-one-off] with
-`args: [recyclarr, sync]`. It needs the same configuration files and volumes, but no API key, ports,
-or probes.
+`args: [recyclarr, sync, --log]`. It needs the same configuration files and volumes, but no API key,
+ports, or probes.
 
 ## Dev Chart {/*#dev-chart*/}
 
@@ -783,4 +794,6 @@ changes the pod spec, so the pod rolls onto that build. Dev chart versions follo
 [instance-enabled]: ../../reference/configuration/basic.mdx#enabled
 [ephemeral]: ../../reference/server/running.mdx#ephemeral
 [sync-exit]: ../../cli/sync.mdx#description
+[log]: ../../cli/common.mdx#log-arg
+[not-synced]: ../sync-behavior.mdx#not-synced
 [reloader]: https://github.com/stakater/Reloader
