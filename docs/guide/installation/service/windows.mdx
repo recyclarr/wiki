@@ -41,6 +41,11 @@ Put your YAML configuration in `C:\ProgramData\recyclarr\recyclarr.yml`. See
 [Getting Started][getting-started] for what to put in the file, and [File Structure][file-structure]
 for the `configs` and `includes` subdirectories.
 
+If you already ran the CLI as your own Windows user, your configuration is in its default
+configuration directory, `%APPDATA%\recyclarr`. The service does not read that directory. Move or
+copy `recyclarr.yml`, `settings.yml`, and the `configs` and `includes` directories from there to
+`C:\ProgramData\recyclarr`.
+
 ## Create the Service {/*#service*/}
 
 Register the service. In PowerShell, type `sc.exe`, not `sc`; `sc` is an alias for `Set-Content`.
