@@ -116,7 +116,8 @@ Limits: 2,000 static + 100 dynamic redirects, 1,000 chars per rule.
   `list-custom-formats.mdx` with `id: custom-formats` for URL `/cli/list/custom-formats`)
 - Headings MUST use explicit, concise anchors in MDX comment syntax: `## Heading {/*#anchor-id*/}`
 - Hard wrap prose at 100 columns, filling each line before wrapping.
-- Use `yml` for YAML code blocks and `bash` for shell commands.
+- Use `yml` for YAML code blocks and `bash` for shell commands, unless the page targets another
+  shell (`powershell` on Windows pages).
 - Link to docs with relative `.mdx` file paths (`../reference/settings/index.mdx`), not URLs. Use
   reference-style links (`[text][id]`, with `[id]: path.mdx` at page end); convert inline links in
   passages you edit.
@@ -128,9 +129,12 @@ Limits: 2,000 static + 100 dynamic redirects, 1,000 chars per rule.
 Target audience: Beginners to Recyclarr. Lead with outcomes, simple examples first. Never use "SQP"
 in examples - those quality profile names are intentionally undocumented.
 
-Kubernetes content assumes readers who know Kubernetes. Explain what Recyclarr needs from each piece
-and how it behaves; readers build the manifests. MUST NOT write complete manifests; a short fragment
-is fine when it shows a Recyclarr-specific value.
+Readers know their operating system, shell, and deployment tools (PATH, file permissions, Docker,
+Kubernetes, service managers). Document only what Recyclarr adds: the values, locations, and
+settings it needs, how it behaves, and what changed between Recyclarr versions. Show a third-party
+command only to set a Recyclarr-specific value, once, in the page's own shell; never variants for
+other shells or tools. MUST NOT teach a tool's general use or write complete manifests; link the
+tool's own docs instead.
 
 ## Documentation Principles
 

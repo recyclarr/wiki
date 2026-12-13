@@ -46,16 +46,6 @@ export RECYCLARR_API_KEY="$(openssl rand -hex 32)"
 recyclarr serve
 ```
 
-The same in PowerShell:
-
-```powershell
-# Start the server with an API key
-$bytes = New-Object byte[] 32
-[Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
-$env:RECYCLARR_API_KEY = -join ($bytes | ForEach-Object { $_.ToString("x2") })
-recyclarr serve
-```
-
 Set the [sign-in variables][env-sign-in] for the web UI the same way, before you run `serve`.
 
 [schedule]: ../reference/settings/server.mdx#schedule
