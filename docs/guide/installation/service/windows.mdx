@@ -84,6 +84,9 @@ $key
 
 Keep the key that the last line shows. The CLI needs it.
 
+`Set-ItemProperty` replaces the whole list of variables. To add a variable later, run it again with
+every entry, the ones already there included. See [Web UI Sign-In](#sign-in) for an example.
+
 Always use an absolute path for `RECYCLARR_CONFIG_DIR`. A Windows service starts in
 `C:\Windows\System32`, so a relative path points there.
 
@@ -98,9 +101,39 @@ the Services app (`services.msc`).
 
 ## Logs {/*#logs*/}
 
-The server writes log files to `C:\ProgramData\recyclarr\logs\server\`. It does not write to the
-Windows Event Log. If the service stops right after it starts, look in the newest log file for the
-cause, such as a configuration that is not valid or a missing API key.
+Once the server has started, it writes log files to `C:\ProgramData\recyclarr\logs\server\`. Look
+there for errors while the service runs. The server does not write to the Windows Event Log.
+
+### Startup Failures {/*#startup-failures*/}
+
+If the service stops right after it starts, for example because the API key is missing or a sign-in
+value is not valid, the server stopped before it opened a log file. It writes the cause only to the
+console, which a Windows service does not have, and the Event Log records only that the service
+stopped. To see the cause, run the server by hand with the service's variables:
+
+1. Stop the service. Otherwise its restart actions keep starting it, and a second server that uses
+   the same data directory does not start:
+
+   ```powershell
+   sc.exe stop recyclarr
+   ```
+
+1. In PowerShell as Administrator, load the variables from the service's registry entry and run the
+   server:
+
+   ```powershell
+   (Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\recyclarr").Environment |
+     ForEach-Object { $name, $value = $_ -split '=', 2; Set-Item "env:$name" $value }
+   & "C:\Program Files\Recyclarr\recyclarr-server.exe"
+   ```
+
+   If startup fails, the server shows the cause and exits.
+
+1. Fix the cause. If the server started, stop it with Ctrl+C. Then start the service again:
+
+   ```powershell
+   sc.exe start recyclarr
+   ```
 
 ## Run CLI Commands {/*#cli*/}
 
@@ -129,8 +162,44 @@ service. The server listens on port `7982` on the local machine only. To change 
 To open the [web UI][web-ui], go to `http://localhost:7982/` in a browser on this computer. To reach
 it from another machine, change [`bind_address`][bind-address] first.
 
-Signing in needs a username and password or an identity provider (OIDC), which the service reads
-from the [sign-in variables][env-sign-in].
+## Web UI Sign-In {/*#sign-in*/}
+
+To let people [sign in to the web UI][sign-in], add a username and password to the service's
+environment, next to the entries from [Set the Environment](#environment).
+
+1. Show the current entries, including your API key:
+
+   ```powershell
+   (Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\recyclarr").Environment
+   ```
+
+1. Set all four entries. `Set-ItemProperty` replaces the whole list, so include the two that are
+   already there:
+
+   ```powershell
+   Set-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\recyclarr" -Name Environment `
+     -Type MultiString -Value @(
+       'RECYCLARR_CONFIG_DIR=C:\ProgramData\recyclarr',
+       'RECYCLARR_API_KEY=your-key-here',
+       'RECYCLARR_AUTH_USERNAME=admin',
+       'RECYCLARR_AUTH_PASSWORD=change-this-password'
+     )
+   ```
+
+   Replace `your-key-here` with your API key, and choose your own username and password. See
+   [`RECYCLARR_AUTH_PASSWORD`][env-password] for password requirements. The single quotes keep
+   PowerShell from changing a password that contains `$` or a backtick.
+
+1. The server reads these variables only when it starts, so restart the service:
+
+   ```powershell
+   Restart-Service recyclarr
+   ```
+
+If a value is not valid, the service stops right after it starts. See
+[Startup Failures](#startup-failures) to find the cause. To sign in through an identity provider
+(OIDC) instead of or beside the username and password, add the [OIDC variables][env-oidc] the same
+way.
 
 ## Configuration Changes {/*#config-changes*/}
 
@@ -176,4 +245,6 @@ configuration.
 [server-settings]: ../../../reference/settings/server.mdx
 [bind-address]: ../../../reference/settings/server.mdx#bind-address
 [web-ui]: ../../../reference/server/web-ui.mdx
-[env-sign-in]: ../../../reference/env-vars.mdx#sign-in
+[sign-in]: ../../../reference/server/security.mdx#sign-in
+[env-password]: ../../../reference/env-vars.mdx#auth-password
+[env-oidc]: ../../../reference/env-vars.mdx#oidc

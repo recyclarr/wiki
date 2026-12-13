@@ -218,37 +218,11 @@ Recyclarr's Docker container is **rootless**. Use the `user` property (in Docker
 
 :::
 
-- `RECYCLARR_API_KEY` or `RECYCLARR_API_KEY_FILE` (Required unless `RECYCLARR_AUTH_DISABLED` is
-  `true`, set only one)\
-  The server's API key, or the path of a file that contains it. The image has no default, and the
-  server does not start without a key. See [API Key](#api-key).
+Set `TZ` to the time zone the container should use. Without it, the container uses UTC. The
+[sync schedule](#scheduling) runs in this time zone.
 
-- `RECYCLARR_AUTH_USERNAME` and `RECYCLARR_AUTH_PASSWORD`, or their `_FILE` variants (Optional)\
-  The username and password for signing in to the web UI. See [Web UI Sign-In](#sign-in).
-
-- `RECYCLARR_AUTH_OIDC_*` (Optional)\
-  Single sign-on to the web UI through an identity provider. See [OIDC Sign-In][env-oidc].
-
-- `RECYCLARR_AUTH_DISABLED` (Default: `false`)\
-  Set to `true` to turn off the API key and the web UI sign-in. See [No-Auth Mode][no-auth].
-
-- `RECYCLARR_AUTH_SESSION_DAYS` (Default: `30`)\
-  How many days an unused browser stays signed in. See [Environment Variables][env-session-days].
-
-- `TZ` (Default: `UTC`)\
-  The time zone for Recyclarr's local time in the container. The [sync schedule](#scheduling) uses
-  this time zone.
-
-- `RECYCLARR_CONFIG_DIR` (Default: `/config`)\
-  Override the config directory path inside the container. See [Environment Variables][env-config].
-
-- `RECYCLARR_DATA_DIR` (Default: same as `RECYCLARR_CONFIG_DIR`)\
-  Override the data directory path inside the container for ephemeral files (resources, logs). See
-  [Environment Variables][env-data].
-
-- `RECYCLARR_STATE_DIR` (Default: `state` inside `RECYCLARR_CONFIG_DIR`)\
-  Override the state directory path inside the container for sync state and job history. See
-  [Environment Variables][env-state].
+The image sets `RECYCLARR_CONFIG_DIR` to `/config` and has no default [API key](#api-key).
+[Environment Variables][env-vars] describes every variable Recyclarr reads.
 
 ### API Key {/*#api-key*/}
 
@@ -578,13 +552,9 @@ services:
 [security_opt]: https://docs.docker.com/reference/cli/docker/container/run/#security-opt
 [file-structure]: ../file-structure.mdx
 [upgrade-guide]: ../upgrade-guide/index.mdx
-[env-config]: ../../reference/env-vars.mdx#config-dir
-[env-data]: ../../reference/env-vars.mdx#data-dir
-[env-state]: ../../reference/env-vars.mdx#state-dir
-[env-session-days]: ../../reference/env-vars.mdx#auth-session-days
+[env-vars]: ../../reference/env-vars.mdx
 [env-password]: ../../reference/env-vars.mdx#auth-password
 [sign-in]: ../../reference/server/security.mdx#sign-in
-[no-auth]: ../../reference/server/security.mdx#no-auth
 [oidc]: ../../reference/server/security.mdx#oidc
 [env-oidc]: ../../reference/env-vars.mdx#oidc
 [web-ui]: ../../reference/server/web-ui.mdx

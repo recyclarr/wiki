@@ -56,8 +56,8 @@ The Recyclarr server rejected the request: missing or wrong API key. Set server.
 
 ## Web UI Sign-In {/*#sign-in*/}
 
-A persistent server can let people sign in to the web UI in two ways, which you set up in
-[environment variables][env-sign-in]:
+A persistent server can let people sign in to the web UI in two ways. You set up both in
+[environment variables][env-sign-in], never in `settings.yml`:
 
 - A local user: one username and password.
 - [OIDC](#oidc): single sign-on through an identity provider, such as pocket-id or Authelia.

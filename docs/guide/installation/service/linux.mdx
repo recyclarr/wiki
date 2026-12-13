@@ -148,8 +148,44 @@ service. The server listens on port `7982` on the local machine only. To change 
 To open the [web UI][web-ui], go to `http://localhost:7982/` in a browser on this machine. To reach
 it from another machine, change [`bind_address`][bind-address] first.
 
-Signing in needs a username and password or an identity provider (OIDC), which the service reads
-from the [sign-in variables][env-sign-in].
+## Web UI Sign-In {/*#sign-in*/}
+
+To let people [sign in to the web UI][sign-in], give the server a username and password. The unit
+file sets the username directly and passes the password as a systemd credential, the same way as the
+[API key](#api-key).
+
+1. Create a password file that only root can read, then write the password in it:
+
+   ```bash
+   sudo install -m 600 /dev/null /etc/recyclarr/password
+   sudoedit /etc/recyclarr/password
+   ```
+
+   See [`RECYCLARR_AUTH_PASSWORD`][env-password] for password requirements.
+
+1. Add these lines to the `[Service]` section of `/etc/systemd/system/recyclarr.service`, with your
+   own username:
+
+   ```ini
+   Environment=RECYCLARR_AUTH_USERNAME=admin
+   LoadCredential=password:/etc/recyclarr/password
+   Environment=RECYCLARR_AUTH_PASSWORD_FILE=%d/password
+   ```
+
+   [`RECYCLARR_AUTH_PASSWORD_FILE`][env-auth-files] gives the server the path of the copy that
+   systemd makes, like `RECYCLARR_API_KEY_FILE` does for the key.
+
+1. The server reads these variables only when it starts, so reload systemd and restart the service:
+
+   ```bash
+   sudo systemctl daemon-reload
+   sudo systemctl restart recyclarr
+   ```
+
+If a value is not valid, `systemctl restart` reports the failure, and the [journal](#logs) shows
+why. To sign in through an identity provider (OIDC) instead of or beside the username and password,
+add the [OIDC variables][env-oidc] to the unit file the same way, with the client secret in a
+credential file.
 
 ## Configuration Changes {/*#config-changes*/}
 
@@ -187,5 +223,8 @@ sudo systemctl start recyclarr
 [server-settings]: ../../../reference/settings/server.mdx
 [bind-address]: ../../../reference/settings/server.mdx#bind-address
 [web-ui]: ../../../reference/server/web-ui.mdx
-[env-sign-in]: ../../../reference/env-vars.mdx#sign-in
+[sign-in]: ../../../reference/server/security.mdx#sign-in
+[env-password]: ../../../reference/env-vars.mdx#auth-password
+[env-auth-files]: ../../../reference/env-vars.mdx#auth-files
+[env-oidc]: ../../../reference/env-vars.mdx#oidc
 [log-format]: ../../../reference/settings/server.mdx#logging-format
