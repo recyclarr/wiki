@@ -200,6 +200,8 @@ type:
 - Settings properties: their reference page in `docs/reference/settings/`
 - CLI flags/options: their CLI page in `docs/cli/`
 - Concepts (e.g., profile variants, guide-backed profiles): a dedicated reference page
+- Platform-dependent tasks: what the setting or behavior means, on its reference page; how to do it
+  on one platform or deployment, in that platform's guide
 
 Removed or deprecated features belong only in upgrade guides, not in reference pages.
 
@@ -218,7 +220,8 @@ Acceptable in non-canonical pages:
 Prohibited in non-canonical pages:
 
 - Re-explaining valid values, edge cases, or behavioral details
-- Reproducing lists, tables, or enumerations from the canonical page
+- Reproducing lists, tables, or enumerations from the canonical page, including lists of sibling
+  pages; link their parent index page instead
 - Documenting limitations or constraints (these belong on the canonical page only)
 
 **Decision test:** If the behavior of a feature changed, would you need to update this page? If yes,
