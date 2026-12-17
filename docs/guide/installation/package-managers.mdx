@@ -3,7 +3,7 @@ title: Package Managers
 sidebar_position: 2
 ---
 
-Installation via system package managers.
+Install and upgrade Recyclarr with a package manager or tool version manager.
 
 ## Homebrew {/*#homebrew*/}
 
@@ -25,6 +25,26 @@ To keep the server running in the background on macOS, see [macOS (Homebrew)][br
 
 Source: [github.com/recyclarr/homebrew-recyclarr][brew-tap]
 
+## mise {/*#mise*/}
+
+[mise][mise] checks Recyclarr's [packslip][packslip] signature before it installs a release.
+Recyclarr also needs Git; see the [prerequisites][prereq].
+
+This command installs the latest release and adds `recyclarr = "latest"` to your global mise config:
+
+```bash
+mise use --global recyclarr
+```
+
+To upgrade:
+
+```bash
+mise upgrade recyclarr
+```
+
 [brew]: https://brew.sh/
 [brew-service]: ./service/macos.mdx
 [brew-tap]: https://github.com/recyclarr/homebrew-recyclarr
+[mise]: https://mise.jdx.dev/
+[packslip]: https://packslip.dev/
+[prereq]: ./manual-install.mdx#prerequisites
