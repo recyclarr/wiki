@@ -186,12 +186,27 @@ In no-auth mode, the server:
 The CLI needs no key for a server in no-auth mode, so you can leave [`server.api_key`][cli-api-key]
 unset.
 
-Without credentials, a page on another site that you visit could try to make your browser change
-things on the server. The server refuses a browser request that changes data when the browser
-reports that a page on another site sent it, including a site on a sibling subdomain, such as
-`sonarr.example.com` next to `recyclarr.example.com`. Requests that only read data, requests from
-the web UI itself, and requests from clients that are not browsers, such as the CLI, scripts, and
-`curl`, pass this check.
+Without credentials, any page you visit could make your browser change things on the server. The
+server refuses such browser requests; see [Requests From Other Sites](#cross-site).
+
+## Requests From Other Sites {/*#cross-site*/}
+
+A page on another site that you visit can make your browser send requests to the server. If the page
+is on a sibling subdomain, such as `sonarr.example.com` next to `recyclarr.example.com`, the browser
+counts it as the same site and sends your session cookie along. In [no-auth mode](#no-auth), the
+page needs no cookie at all.
+
+The web UI marks every request it sends, and the server refuses a browser request that changes data
+unless the web UI sent it:
+
+- A request that changes data and carries a session cookie must come from the web UI. Scripts send
+  the [API key](#api-key) instead of a session cookie.
+- In no-auth mode, a request from a browser that changes data must come from the web UI. Requests
+  from clients that are not browsers, such as the CLI, scripts, and `curl`, pass.
+- A sign-in request from a browser must come from the web UI.
+
+Requests that only read data and requests with the API key pass this check. It works over plain
+HTTP, at an IP address or a host name, and behind any reverse proxy, with no setup.
 
 ## Framing {/*#framing*/}
 
