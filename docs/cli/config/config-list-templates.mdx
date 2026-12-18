@@ -30,10 +30,10 @@ usable with the `config create` command, include templates may only be included 
 Include templates come only from `config-templates` [resource providers][providers] that you
 configure. Without one, this list is empty.
 
-### `--raw` {/*#raw*/}
+### `--format <FORMAT>` {/*#format*/}
 
-Output one tab-separated line per template, for use in scripts. Suppresses table formatting. Cannot
-be combined with `--log`.
+Prints the list in a [machine-readable format][output-modes] instead of a table. The only valid
+value is `tsv`, which prints one line per template with these tab-separated columns:
 
 - Templates: `<service>`, `<id>`, and `<profile name>` (for example, `radarr`, `hd-bluray-web`, and
   `HD Bluray + WEB`)
@@ -46,7 +46,7 @@ be combined with `--log`.
 recyclarr config list templates
 
 # List templates in a script-friendly format
-recyclarr config list templates --raw
+recyclarr config list templates --format tsv
 
 # List include templates (only useful with custom resource providers)
 recyclarr config list templates --includes
@@ -56,3 +56,4 @@ recyclarr config list templates --includes
 [create]: ./config-create.mdx#template
 [include]: ../../reference/configuration/include.mdx#template
 [providers]: ../../reference/settings/resource-providers/index.mdx
+[output-modes]: ../common.mdx#output-modes

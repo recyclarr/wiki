@@ -39,7 +39,7 @@ recyclarr list custom-formats radarr
 recyclarr list custom-formats sonarr
 
 # Output in TSV format for scripting
-recyclarr list custom-formats radarr --raw
+recyclarr list custom-formats radarr --format tsv
 ```
 
 ## Arguments {/*#arguments*/}
@@ -59,19 +59,13 @@ Valid values for this argument are:
 
 Visit [Common Options](../common.mdx) to read about options usable by all commands.
 
-### `--raw` {/*#raw*/}
+### `--format <FORMAT>` {/*#format*/}
 
-Output in TSV format for scripting. Suppresses table formatting, colors, and instructional text.
-
-Columns (tab-separated):
+Prints the list in a [machine-readable format][output-modes] instead of a table. The only valid
+value is `tsv`, which prints one line per custom format with these tab-separated columns:
 
 1. **Trash ID** - The unique identifier to use in `trash_ids`
 2. **Name** - The custom format name
 3. **Category** - The category grouping (may be empty)
 
-:::info
-
-The `--raw` and `--log` options are mutually exclusive. Use `--raw` for machine-readable output or
-`--log` for diagnostics.
-
-:::
+[output-modes]: ../common.mdx#output-modes

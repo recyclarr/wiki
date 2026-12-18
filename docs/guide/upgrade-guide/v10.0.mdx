@@ -1,0 +1,39 @@
+---
+title: Version 10.0 (Unreleased)
+sidebar_position: 992
+---
+
+import ReleaseDate from '@site/src/components/ReleaseDate';
+
+<ReleaseDate />
+
+:::warning
+
+This page tracks deprecations and breaking changes planned for Version 10.0, which is currently in
+development. The content here may change as features are added, modified, or removed during the
+development cycle.
+
+:::
+
+## CLI: `--raw` Replaced by `--format tsv` {/*#raw-deprecated*/}
+
+The `--raw` option of the [list commands][list] and [`config list templates`][templates] is
+deprecated. Replace it with `--format tsv` in your scripts, which prints the same tab-separated
+output:
+
+```bash
+# Before
+recyclarr list custom-formats sonarr --raw
+
+# After
+recyclarr list custom-formats sonarr --format tsv
+```
+
+Each time you use `--raw`, Recyclarr prints this warning to standard error:
+
+```txt
+Warning: --raw is deprecated and will be removed in v10; use --format tsv instead.
+```
+
+[list]: ../../cli/list/index.mdx
+[templates]: ../../cli/config/config-list-templates.mdx#format

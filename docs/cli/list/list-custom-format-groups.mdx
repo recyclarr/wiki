@@ -54,7 +54,7 @@ recyclarr list custom-format-groups radarr --details
 recyclarr list custom-format-groups radarr --filter audio
 
 # Output in TSV format for scripting
-recyclarr list custom-format-groups radarr --raw
+recyclarr list custom-format-groups radarr --format tsv
 ```
 
 ## Arguments {/*#arguments*/}
@@ -76,19 +76,18 @@ Visit [Common Options](../common.mdx) to read about options usable by all comman
 Show additional information for each custom format group. Adds a "Custom Formats" section listing
 member custom formats with their inclusion semantics (`required`, `default`, or `optional`) and a
 "Quality Profiles" section listing associated quality profiles with their status (`default` or
-`optional`). This option only affects table output and is ignored when `--raw` is used.
+`optional`). This option only affects table output and is ignored with `--format`.
 
 ### `--filter` {/*#filter*/}
 
 Filter groups by name using a case-insensitive substring match. Only groups whose name contains the
 filter string are shown.
 
-### `--raw` {/*#raw*/}
+### `--format <FORMAT>` {/*#format*/}
 
-Output in TSV format for scripting. Suppresses table formatting, colors, and instructional text.
-Outputs one line per custom format (not per group).
-
-Columns (tab-separated):
+Prints the list in a [machine-readable format][output-modes] instead of a table. The only valid
+value is `tsv`, which prints one line per custom format in each group (not one per group) with these
+tab-separated columns:
 
 1. **Group Trash ID** - The group identifier to use in `custom_format_groups`
 2. **Group Name** - The group name
@@ -97,9 +96,4 @@ Columns (tab-separated):
 5. **Required** - Whether the CF is required (`true`/`false`)
 6. **Default** - Whether the CF is a default (`true`/`false`)
 
-:::info
-
-The `--raw` and `--log` options are mutually exclusive. Use `--raw` for machine-readable output or
-`--log` for diagnostics.
-
-:::
+[output-modes]: ../common.mdx#output-modes
