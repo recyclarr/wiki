@@ -55,11 +55,11 @@ values for this argument are:
 
 Visit [Common Options](../common.mdx) to read about options usable by all commands.
 
-### `--raw` {/*#raw*/}
+### `--format <FORMAT>` {/*#format*/}
 
-Output in TSV format for scripting. Suppresses table formatting.
-
-Radarr and Sonarr print the same tab-separated columns:
+Prints the list in a [machine-readable format][output-modes] instead of tables. The only valid value
+is `tsv`, which prints one line per naming format. Radarr and Sonarr print the same tab-separated
+columns:
 
 1. **Format Type** - The naming category
    - Radarr: `movie_folder`, `standard_movie`
@@ -69,9 +69,4 @@ Radarr and Sonarr print the same tab-separated columns:
    no specific version.
 4. **Naming Format** - The actual naming pattern string
 
-:::info
-
-The `--raw` and `--log` options are mutually exclusive. Use `--raw` for machine-readable output or
-`--log` for diagnostics.
-
-:::
+[output-modes]: ../common.mdx#output-modes

@@ -30,9 +30,9 @@ The CLI does not write log files. To keep its log output, redirect it to a file,
 `recyclarr sync --log > sync.log`. The server writes its own log files; see
 [Obtaining Debug Logs][logs].
 
-:::info[Output Modes]
+## Output Modes {/*#output-modes*/}
 
-Recyclarr has two mutually exclusive output modes:
+Each command prints in one of three output modes:
 
 - **Interactive mode** (default): Shows progress bars, tables, and formatted output. No logs are
   printed. When the output is not a terminal (redirected to a file or a pipe, or run through
@@ -40,7 +40,15 @@ Recyclarr has two mutually exclusive output modes:
   live sync progress display.
 - **Log mode** (`--log`): Shows log output. Interactive UI elements are disabled. Only `--log`
   selects this mode; redirecting the output does not.
+- **Machine-readable mode** (`--format`): For scripts. Standard output carries only the data, in the
+  format you chose, with no tables, colors, or progress. Errors and warnings go to standard error,
+  so they never mix into the data. Only the [list commands][list],
+  [`config list templates`][templates], and [`sync`][sync] have a `--format` option, and each page
+  lists the formats it accepts.
 
-:::
+`--format` and `--log` cannot be used together.
 
 [logs]: ../guide/troubleshooting/reporting-issues.mdx#obtaining-debug-logs
+[list]: ./list/index.mdx
+[templates]: ./config/config-list-templates.mdx#format
+[sync]: ./sync.mdx#format

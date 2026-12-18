@@ -29,6 +29,8 @@ did not) and when the server [left out][instance-checks] other instances because
 [api-instances]: ../reference/server/instances.mdx#api-instances
 [enabled]: ../reference/configuration/basic.mdx#enabled
 [not-synced]: ../guide/sync-behavior.mdx#not-synced
+[output-modes]: ./common.mdx#output-modes
+[api]: /api
 
 ## Arguments {/*#arguments*/}
 
@@ -115,4 +117,27 @@ recyclarr sync -i movies -i series
 
 # Sync an instance named 'series' only if they are in Sonarr
 recyclarr sync sonarr --instance series
+```
+
+### `--format <FORMAT>` {/*#format*/}
+
+Prints the sync results in a [machine-readable format][output-modes] instead of the progress display
+and tables. The only valid value is `json`, which prints one JSON document that you can save or pipe
+to a JSON tool such as jq. It works with `--preview`, and with a persistent server as well as an
+ephemeral one.
+
+The document is the sync job results the server API returns. The "Get sync job results" operation in
+the Sync section of the [API reference][api] describes its fields. The document has a result for
+each instance that finished syncing. It leaves out server diagnostics and instances the server
+[left out][instance-checks] of the sync.
+
+If the CLI cannot start the job, for example because the server is unreachable, refused the request,
+or skipped the job, the command prints nothing to standard output, prints the error to standard
+error, and exits with code `1`. Otherwise the exit code is the same as without `--format`.
+
+#### Command Line Examples {/*#command-line-examples-3*/}
+
+```bash
+# Save the results of a preview to a file
+recyclarr sync --preview --format json > results.json
 ```
