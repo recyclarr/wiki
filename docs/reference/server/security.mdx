@@ -76,10 +76,10 @@ authorization code flow with PKCE. To set it up:
 
 1. In your identity provider, add a client for Recyclarr with a client secret. Register a redirect
    URL made of the address you open the web UI at, followed by the callback path
-   `/api/v1/auth/oidc/callback`:
+   `/auth/oidc/callback`:
 
    ```txt
-   https://recyclarr.example.com/api/v1/auth/oidc/callback
+   https://recyclarr.example.com/auth/oidc/callback
    ```
 
    The provider sends the browser back to this address after sign-in. Behind a reverse proxy, the

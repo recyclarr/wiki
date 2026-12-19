@@ -35,5 +35,38 @@ Each time you use `--raw`, Recyclarr prints this warning to standard error:
 Warning: --raw is deprecated and will be removed in v10; use --format tsv instead.
 ```
 
+## OIDC: New Callback Path {/*#oidc-callback-path*/}
+
+The OIDC callback moved from `/api/v1/auth/oidc/callback` to `/auth/oidc/callback`, outside the
+versioned API, so that a new API version never changes an address you registered with your identity
+provider. The old path is deprecated but still works.
+
+If [`RECYCLARR_AUTH_OIDC_REDIRECT_URL`][env-redirect] ends in `/api/v1/auth/oidc/callback`, change
+it and the redirect URL registered with your identity provider together. The provider sends the
+browser back only to addresses registered with it, so sign-in fails when the two differ.
+
+1. In your identity provider, register the new address. If the provider accepts more than one
+   redirect URL, keep the old one until the server restarts.
+
+1. Change the variable to end in `/auth/oidc/callback`:
+
+   ```bash
+   # Before
+   export RECYCLARR_AUTH_OIDC_REDIRECT_URL="https://recyclarr.example.com/api/v1/auth/oidc/callback"
+
+   # After
+   export RECYCLARR_AUTH_OIDC_REDIRECT_URL="https://recyclarr.example.com/auth/oidc/callback"
+   ```
+
+   With the [Helm chart][helm-oidc], change `auth.oidc.redirectUrl` the same way.
+
+1. Restart the server.
+
+Until you change the variable, the server logs a deprecation warning at every startup and lists the
+problem as a [server diagnostic][diagnostics].
+
+[env-redirect]: ../../reference/env-vars.mdx#auth-oidc-redirect-url
+[helm-oidc]: ../installation/kubernetes.mdx#oidc
+[diagnostics]: ../../reference/server/api.mdx#diagnostics
 [list]: ../../cli/list/index.mdx
 [templates]: ../../cli/config/config-list-templates.mdx#format
