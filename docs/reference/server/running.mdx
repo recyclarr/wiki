@@ -65,9 +65,10 @@ one-time key for each command and gives it to the ephemeral server.
 
 ## Configuration Changes {/*#config-changes*/}
 
-A persistent server applies edits to your YAML configuration while it runs, without a restart. Once
-a minute, when it checks for [guide data updates][provider-updates], it compares the contents of
-these files with the previous check:
+A persistent server applies edits to your YAML configuration while it runs, without a restart. It
+checks these files for changes each time a sync is requested, whether from the CLI, the web UI, or
+the [schedule][schedule], and once a minute along with [guide data updates][provider-updates]. Each
+check compares the contents of these files with the previous check:
 
 - YAML files in the `configs` directory
 - `recyclarr.yml` or `recyclarr.yaml`
@@ -80,12 +81,17 @@ Creating, deleting, or editing any of these files counts as a change. When the s
 loads the configuration again:
 
 - The server [checks each instance][instance-checks] and logs
-  `Configuration changed and was reloaded`. The next sync uses every instance that passed. A sync
-  that is already running finishes with the configuration it started with.
+  `Configuration changed and was reloaded`. A sync uses every instance that passed. A sync that is
+  already running finishes with the configuration it started with.
 - The server logs each new problem once, before that line. It does not check the files again until
   you change them again. Until you fix a problem, it stays in the [server diagnostics][diagnostics].
-- If a sync or another request that reads guide data is running during a check, the server leaves
-  your edit for the next check where none is running.
+- If a sync or another request that reads guide data is running during the once-a-minute check, the
+  server leaves your edit for the next check where none is running. The check for a sync request
+  runs even while another sync is running.
+
+Because each sync request checks the files first, a sync started right after you save an edit uses
+that edit, and [`--instance`][sync-instance] can name an instance you just added. Other requests,
+such as listing instances, use the configuration from the most recent check.
 
 Changes to `settings.yml` and to environment variables need a restart.
 
@@ -118,4 +124,5 @@ apply to the next command.
 [instance-checks]: ./instances.mdx#instance-checks
 [api-instances]: ./instances.mdx#api-instances
 [sync-state]: ../../guide/troubleshooting/state.mdx
+[sync-instance]: ../../cli/sync.mdx#instance
 [docker-one-off]: ../../guide/installation/docker.mdx#one-off

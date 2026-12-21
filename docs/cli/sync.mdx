@@ -15,9 +15,8 @@ Synchronizes the guide with various services. See [Sync Behavior][behavior] for 
 works and how to interpret its output.
 
 The command starts a sync job on a Recyclarr server, waits for it to finish, and shows the results.
-The server syncs the configuration it has loaded. A persistent server loads edits to your
-configuration files once a minute, so a sync started right after an edit can still use the previous
-configuration. See [Configuration Changes][config-changes].
+When the server receives the request, it first loads any edits you saved to your configuration
+files, so the sync uses them. See [Configuration Changes][config-changes].
 
 The command exits with code `1` when the sync fails outright or the CLI cannot start the job.
 Otherwise it exits with code `0`, including when the sync was partial (some items synced and some

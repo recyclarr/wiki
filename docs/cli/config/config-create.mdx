@@ -34,9 +34,8 @@ contents and never writes configuration files itself.
   [`server.base_url`][base-url], the file is written on the machine running the CLI. Copy it into
   the server's configuration directory yourself.
 
-After you create a file and fill in its values, a persistent server loads it at its next check for
-configuration changes, without a restart. The server checks once a minute. See
-[Configuration Changes][config-changes].
+After you create a file and fill in its values, a persistent server loads it without a restart, and
+the next sync uses it. See [Configuration Changes][config-changes].
 
 ### Templates {/*#templates*/}
 

@@ -106,23 +106,21 @@ from the TRaSH Guide.
 
 ## Step 4: Run Your First Sync {/*#first-sync*/}
 
-The server checks your configuration files once a minute and loads your new file on its own, without
-a restart. Follow its log until it shows `Configuration changed and was reloaded`, then press
-`Ctrl+C`:
-
-```bash
-docker compose logs -f recyclarr
-```
-
-If the log shows errors before that line, fix them in your file and save it again. Recyclarr now
-syncs automatically once a day. To run your first sync right away:
+The server loads your new file on its own, without a restart. Recyclarr now syncs automatically once
+a day. To run your first sync right away:
 
 ```bash
 docker exec recyclarr recyclarr sync
 ```
 
-When you edit your configuration later, the server loads your changes the same way. See
-[Configuration Changes][config-changes].
+If the sync fails, the server log shows any errors in your file:
+
+```bash
+docker compose logs recyclarr
+```
+
+Fix the errors, save the file, and sync again. When you edit your configuration later, the next sync
+uses your changes. See [Configuration Changes][config-changes].
 
 ## Step 5: Verify the Sync {/*#verify*/}
 
@@ -184,7 +182,7 @@ streaming services and movie versions. To see them for another profile,
 
 :::
 
-When the log shows `Configuration changed and was reloaded`, sync again to create all profiles:
+Save the file, then sync again to create all profiles:
 
 ```bash
 docker exec recyclarr recyclarr sync
