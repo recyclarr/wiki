@@ -33,7 +33,8 @@ chmod 600 "$env_dir/recyclarr.env"
 ```
 
 Homebrew ignores the file if other users can write to it. The file stays in place when you upgrade
-Recyclarr.
+Recyclarr. Running these commands again replaces the whole file, including lines you added later, so
+to change the key, edit the file instead.
 
 To use a different configuration directory, add an absolute [`RECYCLARR_CONFIG_DIR`][env-config]
 line to the same file.

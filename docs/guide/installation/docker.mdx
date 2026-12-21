@@ -231,10 +231,11 @@ start until you give it one. The [compose example](#docker-compose-example) read
 `RECYCLARR_API_KEY` variable, which Docker Compose can load from a `.env` file next to
 `compose.yaml`.
 
-1. Create the `.env` file with a random key:
+1. Add a random key to the `.env` file. The command creates the file if it does not exist and keeps
+   any lines already in it:
 
    ```bash
-   echo "RECYCLARR_API_KEY=$(openssl rand -hex 32)" > .env
+   echo "RECYCLARR_API_KEY=$(openssl rand -hex 32)" >> .env
    ```
 
 1. Start or recreate the container:
