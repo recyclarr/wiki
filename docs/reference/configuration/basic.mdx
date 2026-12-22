@@ -46,6 +46,20 @@ The base URL of your instance. Basically this is the URL you bookmark to get to 
 begin with `http` or `https`. Two instances cannot share a base URL; see [Instances][instances] for
 how the server compares them.
 
+Use the final address, not one that redirects to it. If a reverse proxy redirects `http` to `https`,
+start with `https`. If `URL Base` is set under `Settings > General` in Sonarr or Radarr, use it as
+the path:
+
+```yml
+sonarr:
+  main:
+    base_url: https://example.com/sonarr
+    api_key: f7e74ba6c80046e39e076a27af5a8444
+```
+
+Recyclarr refuses most redirects, and the sync of that instance fails. See
+[The service redirected the request][redirect-error].
+
 :::tip
 
 This property can be implicitly set via secrets if you follow a naming convention. See the
@@ -107,6 +121,7 @@ This property is not allowed in [include files][include-unsupported]; set it in 
 [API instances][api-instances] can be turned off the same way.
 
 [impliciturlkey]: ./value-substitution.mdx#implicit-url-key
+[redirect-error]: ../../guide/troubleshooting/errors-warnings.mdx#api--connection
 [instances]: ../server/instances.mdx
 [instance-checks]: ../server/instances.mdx#instance-checks
 [sync-instance]: ../../cli/sync.mdx#instance

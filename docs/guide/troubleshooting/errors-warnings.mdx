@@ -220,10 +220,46 @@ See [issue #42](https://github.com/recyclarr/recyclarr/issues/42) for more detai
 Error: The service redirected the request (3xx)
 </summary>
 
-Recyclarr does not follow redirects from Sonarr or Radarr. A redirect usually means `base_url` is
-missing a path (such as `/radarr`), or a reverse proxy in front of the service sends API calls to
-its login page. Fix `base_url`, or configure the proxy to pass `/api` requests through to the
-service. Sonarr and Radarr still require the API key on those requests.
+Recyclarr sent a request to your [`base_url`][base-url] and got a redirect that it does not follow.
+The server log shows the address it was redirected to. Common causes:
+
+- `base_url` starts with `http://`, and a reverse proxy redirects it to `https://`.
+- `base_url` uses a host name that redirects to a different one.
+- `base_url` is missing the service's URL Base, such as `/radarr`, and your Sonarr or Radarr version
+  is from before October 2024.
+- `base_url` has a path that is not the service's URL Base, such as `http://radarr:7878/wrong` when
+  the URL Base is `/radarr`.
+- A reverse proxy sends API calls to its login page.
+
+For a login page, configure the proxy to pass `/api` requests through to the service. Sonarr and
+Radarr still require the API key on those requests.
+
+For a wrong path, replace it with the URL Base, as in `http://radarr:7878/radarr`. Do not copy the
+address from the server log, because it still contains the wrong path.
+
+In the other cases, set `base_url` to the final address, with `https://` and the URL Base when the
+service uses them:
+
+```yml
+radarr:
+  my-instance:
+    base_url: https://example.com/radarr
+    api_key: your_api_key
+```
+
+Recyclarr follows a redirect only when all of these are true:
+
+- It has status 307 or 308. A 301, 302, or 303 can turn a request that creates something into one
+  that only reads.
+- It stays on the same host. Following one to another host would send your API key there.
+- It does not go from `https` to `http`.
+- It does not add the URL Base in front of a path already in `base_url`. That address is a web page,
+  not the API. When `base_url` has no path, Recyclarr follows the redirect that adds the URL Base.
+
+When Recyclarr does follow a redirect, the sync continues and the server log has a warning that
+tells you how to correct `base_url`.
+
+[base-url]: ../../reference/configuration/basic.mdx#base-url
 
 </details>
 
