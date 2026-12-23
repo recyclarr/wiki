@@ -276,9 +276,12 @@ uses the old key.
 
 ### Web UI Sign-In {/*#sign-in*/}
 
-To let people [sign in to the web UI][sign-in], set a username and password on the container. This
-example sets the username directly and gives the server the password as a
-[Compose secret][compose-secrets]:
+To let people [sign in to the web UI][sign-in], set a username and password on the container. The
+server reads them, like the API key, only from environment variables or from the files that the
+`_FILE` variables name. It does not look for them in `/config`, not even in `secrets.yml`.
+
+This example gives the server the [API key](#api-key) and the password as
+[Compose secrets][compose-secrets]. The username is not a secret, so it is a plain variable:
 
 ```yml
 services:
@@ -286,19 +289,26 @@ services:
     # ...
     environment:
       - TZ=America/Santiago
-      - RECYCLARR_API_KEY=${RECYCLARR_API_KEY}
+      - RECYCLARR_API_KEY_FILE=/run/secrets/recyclarr_api_key
       - RECYCLARR_AUTH_USERNAME=admin
       - RECYCLARR_AUTH_PASSWORD_FILE=/run/secrets/recyclarr_password
     secrets:
+      - recyclarr_api_key
       - recyclarr_password
 
 secrets:
+  recyclarr_api_key:
+    file: ./recyclarr_api_key.txt
   recyclarr_password:
     file: ./recyclarr_password.txt
 ```
 
-1. Write the password to `recyclarr_password.txt` next to `compose.yaml`. The container's
-   [user](#docker-compose-example) must be able to read it. See
+1. If your `compose.yaml` sets `RECYCLARR_API_KEY`, remove that line. The server does not start when
+   both it and `RECYCLARR_API_KEY_FILE` are set.
+
+1. Next to `compose.yaml`, write the API key to `recyclarr_api_key.txt` and the password to
+   `recyclarr_password.txt`. Each file holds only the value, without a variable name. The
+   container's [user](#docker-compose-example) must be able to read both files. See
    [`RECYCLARR_AUTH_PASSWORD`][env-password] for password requirements.
 
 1. Start or recreate the container:
@@ -307,10 +317,35 @@ secrets:
    docker compose up -d
    ```
 
+If you prefer to keep all three values in one place, put them in the `.env` file next to
+`compose.yaml`:
+
+```ini
+RECYCLARR_API_KEY=your-key-here
+RECYCLARR_AUTH_USERNAME=admin
+RECYCLARR_AUTH_PASSWORD=change-this-password
+```
+
+Then load the file with `env_file`, and leave out the three `RECYCLARR_` variables and both
+`secrets` blocks from the example above:
+
+```yml
+services:
+  recyclarr:
+    # ...
+    environment:
+      - TZ=America/Santiago
+    env_file: .env
+```
+
+This is simpler but less secure: the key and password become part of the container's environment,
+where other processes can read them and debug logs can expose them. Docker
+[recommends secrets][compose-secrets] for this reason.
+
 The server reads the username and password only when it starts. After you edit the password file,
-run `docker compose restart recyclarr`; after you edit `compose.yaml`, run `docker compose up -d`.
-If a value is invalid, the server stops right after it starts, and `docker logs recyclarr` shows
-why.
+run `docker compose restart recyclarr`; after you edit `compose.yaml` or `.env`, run
+`docker compose up -d`. If a value is invalid, the server stops right after it starts, and
+`docker logs recyclarr` shows why.
 
 `docker exec` commands keep using the API key and do not need the username or password.
 
