@@ -56,34 +56,65 @@ issue.
 
 ### Obtaining Debug Logs {/*#obtaining-debug-logs*/}
 
-The Recyclarr server writes log files that always contain debug logs. You should always include logs
-from these files rather than the command line output, since the CLI does not show debug logs by
-default.
+The Recyclarr server writes log files that always contain debug logs. Share the server's debug log
+even if you already have the output of a CLI command. Unless the server failed to start, CLI output
+leaves out the server's error details, with or without `--log`.
 
-If you set [`server.logging.files`][log-files] to `false`, the server writes no files. Remove that
-setting, restart the server, and reproduce the problem.
+The server log directory depends on how you installed Recyclarr:
 
-Below is a list of locations where you can find the server log directory depending on platform.
+| Platform                           | Location                                              |
+| ---------------------------------- | ----------------------------------------------------- |
+| Windows                            | `%APPDATA%\recyclarr\logs\server`                     |
+| Windows, [service][win-service]    | `C:\ProgramData\recyclarr\logs\server`                |
+| Linux                              | `~/.config/recyclarr/logs/server`                     |
+| Linux, [service][linux-service]    | `/var/lib/recyclarr/logs/server`                      |
+| MacOS, including Homebrew services | `~/Library/Application Support/recyclarr/logs/server` |
+| Docker                             | `/config/logs/server`                                 |
+| Helm                               | `/data/logs/server`                                   |
 
-| Platform | Location                                              |
-| -------- | ----------------------------------------------------- |
-| Windows  | `%APPDATA%\recyclarr\logs\server`                     |
-| Linux    | `~/.config/recyclarr/logs/server`                     |
-| MacOS    | `~/Library/Application Support/recyclarr/logs/server` |
-| Docker   | `/config/logs/server`                                 |
+If you set [`RECYCLARR_CONFIG_DIR`][config-dir] or [`RECYCLARR_DATA_DIR`][data-dir] to another
+directory, look in `logs/server` under that directory instead. If you set both, the logs are under
+`RECYCLARR_DATA_DIR`.
 
-Each time the server starts, it creates two files whose names start with `recyclarr-server_` and the
-start time. A [persistent server][persistent] writes to the same files until it stops. An ephemeral
-server, started by a CLI command, creates new files for each command.
+Each time the server starts, it creates two files with the start time in their names. No file is
+named just `debug.log`.
 
-- `debug.log`: This is the most important file. This should always be shared.
-- `verbose.log`: Contains very noisy information that is sometimes, but not always, useful. You
-  should not provide this file unless it is explicitly requested, especially for help requests.
+- `recyclarr-server_<date>_<time>.debug.log`, for example
+  `recyclarr-server_2026-12-01_09-19-05.debug.log`: This is the most important file. This should
+  always be shared.
+- `recyclarr-server_<date>_<time>.verbose.log`: Contains very noisy information that is sometimes,
+  but not always, useful. You should not provide this file unless it is explicitly requested,
+  especially for help requests.
+
+A [persistent server][persistent] writes to the same files until it stops. An ephemeral server,
+started by a CLI command, creates new files for each command. Share the file from the run that had
+the problem.
+
+With the Helm chart, copy the file from the running pod before the pod is replaced, because the
+default [storage][helm-storage] does not keep log files. In [CronJob mode][helm-cronjob], the pod
+ends after each sync, and its output comes from the CLI. To keep the server's debug log, set
+`persistence.data.enabled: true` and reproduce the problem.
+
+If there is no log file, check these causes:
+
+- The server stopped early in startup, for example because `settings.yml` is not valid. It then
+  writes only errors, to its console. If a CLI command started the server, the command prints those
+  errors, so share its output. Otherwise, share the server's console, container, or pod output. A
+  Windows service has no console; see [Startup Failures][win-startup] to get the errors.
+- [`server.logging.files`][log-files] is `false`. Remove that setting, restart the server, and
+  reproduce the problem.
 
 The CLI does not write log files. If a problem happens in the CLI itself, run the command again with
-`--log verbose` and share that output.
+`--log verbose` and share that output together with the server's debug log.
 
+[win-service]: ../installation/service/windows.mdx
+[win-startup]: ../installation/service/windows.mdx#startup-failures
+[linux-service]: ../installation/service/linux.mdx
+[config-dir]: ../../reference/env-vars.mdx#config-dir
+[data-dir]: ../../reference/env-vars.mdx#data-dir
 [persistent]: ../../reference/server/running.mdx#persistent
+[helm-storage]: ../installation/kubernetes.mdx#storage
+[helm-cronjob]: ../installation/kubernetes.mdx#cronjob
 [log-files]: ../../reference/settings/server.mdx#logging-files
 
 :::info

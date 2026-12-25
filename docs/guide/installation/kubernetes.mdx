@@ -404,9 +404,10 @@ from the chart's files. `helm install` prints a warning when state is in an `emp
 
 :::
 
-Unless the data directory is on a claim, log files are lost when the pod is recreated. Kubernetes
-collects the server's console output, so you may want to turn off log files with
-[`server.logging.files`][logging-files] in `settings.content`.
+The server writes its [debug logs][debug-logs] to `/data/logs/server`. Unless the data directory is
+on a claim, log files are lost when the pod is recreated. Kubernetes collects the server's console
+output, so you may want to turn off log files with [`server.logging.files`][logging-files] in
+`settings.content`.
 
 ## StatefulSet {/*#statefulset*/}
 
@@ -525,7 +526,8 @@ Everything else works as it does for the server: [configuration files](#config-f
 contexts, [resources](#resources), and pod placement values such as `nodeSelector`.
 
 [Storage](#storage) defaults do not change. Set `persistence.data.enabled: true`, as in the example
-above, so that runs reuse the downloaded guides instead of downloading them each time. With
+above, so that runs reuse the downloaded guides instead of downloading them each time. The claim
+also keeps the server's [debug logs][debug-logs] after a run ends. With
 `persistence.state.enabled: false`, every run starts without sync state, so Recyclarr no longer
 knows which Sonarr and Radarr resources it created; `helm install` prints a warning.
 
@@ -784,6 +786,7 @@ changes the pod spec, so the pod rolls onto that build. Dev chart versions follo
 [state-dir]: ../file-structure.mdx#state-directory
 [data-dir]: ../file-structure.mdx#data-directory
 [logging-files]: ../../reference/settings/server.mdx#logging-files
+[debug-logs]: ../troubleshooting/reporting-issues.mdx#obtaining-debug-logs
 [api]: /api
 [network-security]: ../../reference/server/security.mdx#network-security
 [web-ui]: ../../reference/server/web-ui.mdx
