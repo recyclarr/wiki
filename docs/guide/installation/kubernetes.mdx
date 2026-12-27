@@ -420,10 +420,9 @@ as with a Deployment.
 
 Kubernetes rejects changes to claim templates. After install, you cannot change `storageClass`,
 `accessMode`, `size`, `labels`, `annotations`, or `dataSourceRef` for the claims the StatefulSet
-creates. The same applies to `controller.podManagementPolicy` (default `Parallel`). The chart's
-`helm.sh/resource-policy: keep` annotation is not on these claims, because Helm does not create
-them. Uninstalling the chart leaves both claims in place, so delete them yourself when you no longer
-need them.
+creates. The chart's `helm.sh/resource-policy: keep` annotation is not on these claims, because Helm
+does not create them. Uninstalling the chart leaves both claims in place, so delete them yourself
+when you no longer need them.
 
 :::warning
 
@@ -433,6 +432,24 @@ except a data claim the chart created for a Deployment or CronJob, which Helm de
 sync state, set `persistence.state.existingClaim` to the old state claim.
 
 :::
+
+Keep `controller.podManagementPolicy` at its default, `Parallel`. If an upgrade breaks the pod, for
+example with a mistyped image tag, upgrading again with corrected values replaces the broken pod.
+With the other value, `OrderedReady`, the broken pod stays and Recyclarr is down until you delete
+that pod yourself. `OrderedReady` only controls the order of several pods, and the chart always runs
+one.
+
+Kubernetes rejects changes to `controller.podManagementPolicy` on an installed release. To switch
+from `OrderedReady` to `Parallel`:
+
+1. Delete the StatefulSet but keep its pod and claims:
+
+   ```bash
+   kubectl delete statefulset <name> --cascade=orphan
+   ```
+
+2. Remove `controller.podManagementPolicy` from your values and upgrade the release. The upgrade
+   creates the StatefulSet again, and it takes over the existing pod and claims.
 
 ## Scheduled Syncs Without a Server {/*#cronjob*/}
 
