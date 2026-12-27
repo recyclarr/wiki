@@ -338,7 +338,7 @@ semantics, those will be documented in later sections. This will especially be t
 | Property Name               | Node Type | Merge Operation     |
 | --------------------------- | --------- | ------------------- |
 | `custom_formats`            | Sequence  | [Join](#detail-cfs) |
-| `custom_format_groups`      | Sequence  | Join                |
+| `custom_format_groups`      | Mapping   | Union               |
 | `quality_profiles`          | Sequence  | Join                |
 | `quality_definition`        | Mapping   | Union               |
 | `delete_old_custom_formats` | Scalar    | Replace             |
@@ -394,14 +394,21 @@ Merge operations for properties of `reset_unmatched_scores`:
 
 ### Custom Format Groups {/*#merge-custom-format-groups*/}
 
-Items in `custom_format_groups` are joined by `trash_id`.
+Under `custom_format_groups`:
 
-| Property Name      | Node Type | Merge Operation |
-| ------------------ | --------- | --------------- |
-| `assign_scores_to` | Sequence  | Replace         |
-| `select`           | Sequence  | Replace         |
-| `select_all`       | Scalar    | Replace         |
-| `exclude`          | Sequence  | Replace         |
+| Property Name | Node Type | Merge Operation          |
+| ------------- | --------- | ------------------------ |
+| `skip`        | Sequence  | [Add](#detail-cfg-skip)  |
+| `add`         | Sequence  | [Join](#detail-cfg-skip) |
+
+Items in `add` are joined by `trash_id`. Merge operations for properties of each item:
+
+| Property Name      | Node Type | Merge Operation                |
+| ------------------ | --------- | ------------------------------ |
+| `assign_scores_to` | Sequence  | [Replace](#detail-cfg)         |
+| `select`           | Sequence  | [Replace](#detail-cfg-options) |
+| `select_all`       | Scalar    | [Replace](#detail-cfg-options) |
+| `exclude`          | Sequence  | [Replace](#detail-cfg-options) |
 
 ### Media Naming {/*#merge-media-naming*/}
 
@@ -486,9 +493,10 @@ The primary purpose of using a *Join* merge operation for `custom_formats` is to
 overrides of custom format scores that come from included YAML files. The join operates on quality
 profile `trash_id` if present, otherwise `name`, as the *key*.
 
-If a custom format is assigned to the same quality profile on both side `A` and `B`, the CF on side
-`A` is removed from the `custom_formats` list and the version on side `B` is kept. This ensures that
-whatever score is set (or not set, if the user wanted the default instead) acts as an override.
+If a custom format is assigned to a quality profile with the same key on both side `A` and `B`, the
+CF on side `A` is removed from the `custom_formats` list and the version on side `B` is kept. This
+ensures that whatever score is set (or not set, if the user wanted the default instead) acts as an
+override.
 
 To demonstrate this behavior, see the example below which involves two files: `include.yml` and
 `config.yml`.
@@ -537,6 +545,14 @@ custom_formats:
         score: 50
 ```
 
+#### Mixing `trash_id` and `name` {/*#detail-cfs-mixed*/}
+
+One side can refer to a quality profile by `trash_id` while the other uses its `name`. If both sides
+set a score for the same custom format in that profile, the score from `B` is used.
+
+If only `A` sets a score, that score still applies. To go back to the guide's score in `B`, refer to
+the profile the same way `A` does.
+
 ### Custom Format Groups {/*#detail-cfg*/}
 
 The `assign_scores_to`, `select`, and `exclude` properties use Replace rather than Add or Join. This
@@ -544,6 +560,73 @@ provides simpler override semantics: when you specify these properties in your r
 completely replace any values from included YAML for that group. This makes it clear which profiles
 receive scores and which CFs are included or excluded without needing to mentally combine multiple
 lists.
+
+#### Conflicting Group Options {/*#detail-cfg-options*/}
+
+Some options for a group contradict each other, such as `select` and `select_all`. When `A` and `B`
+add the same group with contradicting options, `B` wins:
+
+- `select_all: true` in `B` removes `select` from `A`.
+- A `select` list in `B` with at least one CF turns off `select_all: true` from `A`.
+- CFs under `exclude` in `B` are removed from `select` in `A`. The other CFs in that list stay.
+- CFs under `select` in `B` are removed from `exclude` in `A`. The other CFs in that list stay.
+
+In this example, `A` selects two CFs and `B` selects everything except one of them:
+
+```yml
+# A
+custom_format_groups:
+  add:
+    - trash_id: 9337080378236ce4c0b183e35790d2a7 # [Optional] Miscellaneous
+      select:
+        - 2899d84dc9372de3408e6d8cc18e9666 # x264
+        - 9170d55c319f4fe40da8711ba9d8050d # x265
+
+# B
+custom_format_groups:
+  add:
+    - trash_id: 9337080378236ce4c0b183e35790d2a7 # [Optional] Miscellaneous
+      select_all: true
+      exclude:
+        - 9170d55c319f4fe40da8711ba9d8050d # x265
+
+# A + B
+custom_format_groups:
+  add:
+    - trash_id: 9337080378236ce4c0b183e35790d2a7 # [Optional] Miscellaneous
+      select_all: true
+      exclude:
+        - 9170d55c319f4fe40da8711ba9d8050d # x265
+```
+
+#### Skipping an Included Group {/*#detail-cfg-skip*/}
+
+A group under `skip` in `B` is removed from `add` in `A`, so your root config can turn off a group
+that an include adds:
+
+```yml
+# A
+custom_format_groups:
+  add:
+    - trash_id: f737e18b5824d6ebb2d57b957ae2fd6c # [Streaming Services] UK
+    - trash_id: 9337080378236ce4c0b183e35790d2a7 # [Optional] Miscellaneous
+      select_all: true
+
+# B
+custom_format_groups:
+  skip:
+    - f737e18b5824d6ebb2d57b957ae2fd6c # [Streaming Services] UK
+
+# A + B
+custom_format_groups:
+  skip:
+    - f737e18b5824d6ebb2d57b957ae2fd6c # [Streaming Services] UK
+  add:
+    - trash_id: 9337080378236ce4c0b183e35790d2a7 # [Optional] Miscellaneous
+      select_all: true
+```
+
+In the other direction, a group under `add` in `B` syncs even if `A` lists it under `skip`.
 
 ## Tips & Information {/*#tips*/}
 

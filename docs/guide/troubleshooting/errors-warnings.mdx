@@ -147,7 +147,10 @@ SD: 1000 vs 500 (first value wins)
 
 This message means your configuration assigns the same custom format to the same quality profile
 more than once, with different scores. Recyclarr uses the first score it reads and ignores the
-others. The message shows both scores to help you find the duplicate.
+others. The message shows both scores to help you find the duplicate. If one of the scores comes from
+an include, see [Mixing `trash_id` and `name`][include-mixed].
+
+[include-mixed]: ../../reference/configuration/include.mdx#detail-cfs-mixed
 
 The below YAML is an example of what causes this message.
 

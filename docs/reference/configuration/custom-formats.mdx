@@ -242,7 +242,11 @@ See the [CF Groups guide][cfg-guide] for usage patterns and examples.
 A list of group trash IDs to exclude from auto-sync. Groups in this list are ignored even if they
 match your quality profiles.
 
-If the same group appears in both `skip` and `add`, the explicit `add` entry takes precedence.
+If the same group appears in both `skip` and `add` in one file, the explicit `add` entry takes
+precedence. To turn off a group that an include adds, list it under `skip` in your configuration;
+see [Skipping an Included Group][include-skip].
+
+[include-skip]: ./include.mdx#detail-cfg-skip
 
 ### `add` {/*#cfg-add*/}
 
