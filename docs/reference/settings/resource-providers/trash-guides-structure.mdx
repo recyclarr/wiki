@@ -88,6 +88,21 @@ across different directories.
 You only need to include the resource types you actually provide. If your repo only has custom
 formats and quality sizes, omit the other keys.
 
+Paths under `json_paths` must stay inside the provider's folder, for both git repositories and local
+directories. Recyclarr ignores absolute paths and paths with a `..` segment, and the server logs a
+warning that names each ignored path. In this example, `docs/json/radarr/cf` loads and
+`../shared/cf` is ignored:
+
+```json
+{
+  "json_paths": {
+    "radarr": {
+      "custom_formats": ["docs/json/radarr/cf", "../shared/cf"]
+    }
+  }
+}
+```
+
 ## JSON File Structures {/*#json-file-structures*/}
 
 ### Custom Formats {/*#custom-formats*/}

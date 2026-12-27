@@ -104,10 +104,13 @@ different branch name (e.g., `develop`, `stable`), you must specify it explicitl
 If you get clone or authentication errors:
 
 1. **Verify the URL**: Ensure the repository URL is correct and the repository exists
+
 2. **Check access permissions**: For private repositories, ensure your Git credentials are
    configured on the system running Recyclarr
+
 3. **Verify the reference**: Check that the specified branch, tag, or commit exists in the
    repository
+
 4. **Test manually**: Try cloning the repository manually to isolate the issue:
 
    ```bash
@@ -124,6 +127,8 @@ If Recyclarr doesn't find your resources:
    relative to the repository root
 3. **Verify file extensions**: Custom format files must be `.json`, include/template files must be
    `.yml` or `.yaml`
+4. **Look for symlinks** (for git repositories): Recyclarr [does not follow them][git-limitations],
+   so commit the real files instead
 
 ## Precedence Issues {/*#precedence-issues*/}
 
@@ -231,5 +236,6 @@ python -m json.tool /path/to/your/custom-format.json
 
 Or use an online JSON validator.
 
+[git-limitations]: ./configuration.mdx#limitations
 [logs]: ../../../guide/troubleshooting/reporting-issues.mdx#obtaining-debug-logs
 [updates]: ./index.mdx#updates

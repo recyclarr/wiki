@@ -98,6 +98,19 @@ Specify `reference` explicitly when:
 - Pinning to a specific commit or tag for stability
 - Your repository uses a non-standard branch name (not `master` or `main`)
 
+### Limitations {/*#limitations*/}
+
+Recyclarr loads files only from inside the provider's own repository, so it does not create symlinks
+when it checks the repository out. Each committed symlink becomes a small text file that contains
+the link's target path. This applies to every provider `type` and on every platform:
+
+- Files behind a symlinked folder do not load.
+- A symlinked custom format file is not valid JSON after checkout, so every sync for its service
+  fails.
+
+Commit the real files to the repository instead of symlinks. Symlinks in
+[local directories](#local-directories) work normally.
+
 ## Local Directories {/*#local-directories*/}
 
 ### `path` {/*#path*/}
