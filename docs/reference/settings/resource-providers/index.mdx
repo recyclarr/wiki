@@ -76,9 +76,8 @@ The server downloads git providers when it starts and keeps them current while i
 - A git provider is due for an update when its last successful download is one hour old, or when you
   change its `clone_url` or `reference`. A persistent server checks every minute for providers that
   are due. An [ephemeral server][ephemeral] checks once, when it starts.
-- When a download fails, the server keeps using the cached copy and waits five minutes before it
-  tries that provider again. If a provider has no cached copy yet and its first download fails, the
-  server does not start.
+- When a download fails or takes longer than five minutes, the server keeps using the cached copy
+  and waits five minutes before it tries that provider again.
 - When a download brings new commits, the server reads your configuration again against the new
   data. A download that finds nothing new changes nothing. If new data makes an instance invalid,
   for example because an [include][include] it uses was removed, the server logs a warning, goes
@@ -86,14 +85,40 @@ The server downloads git providers when it starts and keeps them current while i
   checked on its own, so updates from other providers still apply.
 - A failed download and a held-back update each stay in the [server diagnostics][diagnostics] until
   a later download fixes them.
-- Syncs and other requests always see one consistent copy of the data. An update never changes files
-  that a running sync is reading.
+- Syncs and other requests always see one consistent copy of the data. They keep using the current
+  copy while an update downloads, and an update never changes files that a running sync is reading.
 
 The server records the result of each download in `<name>.state.json` next to the provider's cache
 in the `resources/` [data directory][data-dir].
 
 Local directories are read when the server starts and again whenever a git provider brings new
 commits. To see edits to a local directory right away, restart the server.
+
+### Loading at Startup {/*#startup*/}
+
+The server accepts connections first and loads provider data after that. You can sign in to the web
+UI and see your sync history right away. Syncs, guide and template lists, and your saved instances
+are available once the data is loaded. How long that takes depends on the cached copies:
+
+- When every git provider has a cached copy, the server waits up to 15 seconds for updates that are
+  due. It then uses the cached copies and lists each unfinished update in the
+  [server diagnostics][diagnostics] until that update ends.
+- When a git provider has no cached copy, as on the first start, the server waits up to five minutes
+  for the download. It waits just as long after you change a provider's `clone_url` or `reference`.
+  If that download fails, the server uses the copy from the old source and lists the failure in the
+  server diagnostics.
+- When a git provider still has no cached copy after that, nothing can sync. A persistent server
+  keeps running and tries again about every five minutes.
+
+A local directory that does not exist counts as empty and does not keep the data from loading.
+
+These time limits are not configurable and apply to persistent and ephemeral servers. CLI commands
+wait until the server has loaded the data. If it cannot, the command exits with an error that
+[names the provider][no-saved-data].
+
+An ephemeral server stops when its command ends, which cancels any unfinished update. If updates
+always take longer than 15 seconds on your connection, its cached copies never get newer. Run a
+[persistent server][persistent] instead, which has time to finish them.
 
 ### How Precedence Works {/*#how-precedence-works*/}
 
@@ -335,6 +360,8 @@ locations.
 :::
 
 [ephemeral]: ../../server/running.mdx#ephemeral
+[persistent]: ../../server/running.mdx#persistent
+[no-saved-data]: ./troubleshooting.mdx#no-saved-data
 [diagnostics]: ../../server/api.mdx#diagnostics
 [config-create]: ../../../cli/config/config-create.mdx
 [include]: ../../configuration/include.mdx

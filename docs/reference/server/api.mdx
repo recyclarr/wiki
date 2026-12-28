@@ -67,14 +67,17 @@ and also keeps it in a list until the problem is gone. You see this list in thes
 | A YAML configuration file cannot be read, so its instances keep their [last working settings][instance-checks]                                   | `error`   | You fix the file                                              |
 | New data from a resource provider made an instance invalid, so the server went back to [that provider's last data that worked][provider-updates] | `warning` | A later update from that provider leaves every instance valid |
 | A resource provider could not be downloaded, so syncs use its cached copy                                                                        | `warning` | The next download of that provider succeeds                   |
+| A resource provider is slow to update [at startup][provider-startup], so syncs use its cached copy                                               | `warning` | The update finishes or fails                                  |
 
 The server reads `settings.yml` and environment variables only when it starts, so those problems
 last until a restart. It [checks your instances][instance-checks] at startup, after you edit your
 YAML files, and on each change to an API instance.
 
-The server keeps the list in memory and builds it again after a restart. Problems found at startup
-appear right away. A guide data update that was held back appears again the next time the server
-updates that provider, up to one hour after the restart.
+The server keeps the list in memory and builds it again after a restart. Problems with
+`settings.yml` and environment variables appear right away, and problems with your instances and
+YAML files appear once the server has [loaded its guide data][provider-startup]. A guide data update
+that was held back appears again the next time the server updates that provider, up to one hour
+after the restart.
 
 [api]: /api
 [sync-timeout]: ../settings/server.mdx#sync-timeout
@@ -83,3 +86,4 @@ updates that provider, up to one hour after the restart.
 [sync]: ../../cli/sync.mdx
 [instance-checks]: ./instances.mdx#instance-checks
 [provider-updates]: ../settings/resource-providers/index.mdx#updates
+[provider-startup]: ../settings/resource-providers/index.mdx#startup

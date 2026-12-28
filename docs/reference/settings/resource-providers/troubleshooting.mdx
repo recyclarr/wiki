@@ -117,6 +117,23 @@ If you get clone or authentication errors:
    git clone https://github.com/yourname/guides.git
    ```
 
+### Provider has no saved data {/*#no-saved-data*/}
+
+This error means that the server has no cached copy of a git provider and could not download one, so
+nothing can sync:
+
+```txt
+Resource provider official has no saved data and could not be downloaded.
+```
+
+1. **Check the network**: The machine or container that runs the server must be able to reach the
+   provider's `clone_url`. The `official` provider is on `github.com`.
+2. **Check the server log**: Search the [log][logs] for the provider's name to see why the download
+   failed.
+
+A persistent server [tries again][startup] about every five minutes, without a restart. Without a
+persistent server, run the command again.
+
 ### Repository structure not recognized {/*#repository-structure-not-recognized*/}
 
 If Recyclarr doesn't find your resources:
@@ -239,3 +256,4 @@ Or use an online JSON validator.
 [git-limitations]: ./configuration.mdx#limitations
 [logs]: ../../../guide/troubleshooting/reporting-issues.mdx#obtaining-debug-logs
 [updates]: ./index.mdx#updates
+[startup]: ./index.mdx#startup

@@ -125,11 +125,10 @@ syncing (those instances keep their results), and `failed` otherwise. The server
 job reached the limit and names `server.sync_timeout`.
 
 The time counts from when the job starts running, not while it waits in the queue behind another
-job. It does include any time the sync spends waiting for a background guide update to finish. The
-first guide download when the server starts never counts.
+job. Guide downloads do not count, because a running sync never waits for one.
 
-Raise the limit if syncs reach it on a slow internet connection, with dozens of instances, or with
-Sonarr or Radarr servers that are slow to respond:
+Raise the limit if syncs reach it with dozens of instances, or with Sonarr or Radarr servers that
+are slow to respond or on a slow connection:
 
 ```yml
 server:
@@ -147,6 +146,10 @@ Only one sync runs at a time. If a sync is already queued or running when a sche
 the server skips that scheduled sync and records it as skipped. The server does not run syncs it
 missed while it was stopped; it waits for the next scheduled time. When no instances are configured,
 or none of them is enabled, the server logs a warning and does not run the scheduled sync.
+
+A scheduled sync that comes due while the server is still [loading its guide data][provider-startup]
+waits for it and then runs. If the data cannot be loaded, the server logs a warning and does not run
+that sync.
 
 ### `enabled` {/*#schedule-enabled*/}
 
@@ -168,6 +171,7 @@ container uses UTC.
 If the expression is not valid and the schedule is enabled, the server does not start.
 
 [monitoring]: ../monitoring.mdx
+[provider-startup]: ./resource-providers/index.mdx#startup
 [data-dir]: ../../guide/file-structure.mdx#data-directory
 [debug-logs]: ../../guide/troubleshooting/reporting-issues.mdx#obtaining-debug-logs
 [log-janitor]: ./log-janitor.mdx

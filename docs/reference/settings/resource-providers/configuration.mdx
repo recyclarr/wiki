@@ -75,13 +75,14 @@ Required when using a git repository as the provider source. Mutually exclusive 
 **Optional.** *Default: `100MB`*
 
 Maximum size of the `.git` directory before Recyclarr rebuilds the cache. When the directory exceeds
-this limit, Recyclarr deletes it and performs a fresh shallow clone. Accepts a number followed by a
-unit: `KB`, `MB`, or `GB`.
+this limit, Recyclarr makes a fresh shallow clone and then replaces the old copy with it. Accepts a
+number followed by a unit: `KB`, `MB`, or `GB`.
 
 Set to `0MB` to disable automatic cleanup entirely.
 
-If the fresh clone still exceeds the limit, Recyclarr logs a warning suggesting you raise the value.
-Rebuild failures are best-effort and don't interrupt the sync.
+The old copy stays until the new one is in use, so a rebuild needs disk space for both. If the
+rebuild fails, syncs keep using the old copy. If the fresh clone still exceeds the limit, Recyclarr
+logs a warning suggesting you raise the value.
 
 ### `reference` {/*#reference*/}
 

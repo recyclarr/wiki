@@ -64,7 +64,8 @@ helm install recyclarr oci://ghcr.io/recyclarr/charts/recyclarr -f values.yaml
 ```
 
 The server syncs on its [built-in schedule][schedule]. `TZ` sets the schedule's time zone (default
-`UTC`). The pod becomes ready after the first TRaSH Guides download, which can take a few minutes.
+`UTC`). The pod is ready before the server has [loaded the TRaSH Guides][provider-startup]. The
+first download can take a few minutes, and nothing syncs until it finishes.
 
 `helm install` prints how to [open the web UI](#web-ui), which [sign-in](#sign-in) modes are on, and
 the command for [running the CLI](#cli). Nobody can sign in to the web UI until you set up a sign-in
@@ -325,8 +326,9 @@ The chart gives the [state directory][state-dir] (sync state, job history, web U
 [API instances][api-instances]) and the [data directory][data-dir] (downloaded guides, caches, and
 log files) separate volumes, set under `persistence.state` and `persistence.data`. By default, state
 goes on a PersistentVolumeClaim and data goes in an `emptyDir` volume, which lasts only as long as
-the pod. Losing the data directory costs only a fresh download when the pod starts again. Put it on
-a claim to skip that download.
+the pod. Losing the data directory costs only a fresh download when the pod starts again, but
+nothing syncs until that download succeeds. Put it on a claim to keep syncing with the guides you
+already have.
 
 Both blocks take the same values:
 
@@ -528,10 +530,11 @@ Everything else works as it does for the server: [configuration files](#config-f
 contexts, [resources](#resources), and pod placement values such as `nodeSelector`.
 
 [Storage](#storage) defaults do not change. Set `persistence.data.enabled: true`, as in the example
-above, so that runs reuse the downloaded guides instead of downloading them each time. The claim
-also keeps the server's [debug logs][debug-logs] after a run ends. With
-`persistence.state.enabled: false`, every run starts without sync state, so Recyclarr no longer
-knows which Sonarr and Radarr resources it created; `helm install` prints a warning.
+above, so that runs reuse the downloaded guides instead of downloading them each time, and can still
+sync when a [download is slow or fails][provider-startup]. The claim also keeps the server's
+[debug logs][debug-logs] after a run ends. With `persistence.state.enabled: false`, every run starts
+without sync state, so Recyclarr no longer knows which Sonarr and Radarr resources it created;
+`helm install` prints a warning.
 
 :::warning[Claims stay unbound until the first run]
 
@@ -681,8 +684,8 @@ resources:
     memory: 512Mi
 ```
 
-It sets no CPU limit, because a CPU limit slows the first guide download, and the startup probe
-gives that download 5 minutes.
+It sets no CPU limit, because a CPU limit slows the first guide download, and nothing syncs until
+that download finishes.
 
 In a [CronJob](#cronjob), each run holds the CLI and an ephemeral server in one container, and
 `resources` applies to that container.
@@ -733,8 +736,8 @@ If you write your own manifests, these are the parts the chart handles for you:
   root filesystem when `/tmp` is a writable volume.
 - Container ports `7982` (API) and `7983` (management). See [Monitoring][monitoring].
 - `startupProbe` and `livenessProbe` on `/livez`, `readinessProbe` on `/readyz`, all on the
-  management port. The server opens no port until the first guide download finishes, so give the
-  startup probe several minutes.
+  management port. The chart's startup probe allows 5 minutes, because database migrations after an
+  upgrade can delay the server on slow storage.
 - The API key in a Secret volume, with `RECYCLARR_API_KEY_FILE` set to the file path, unless
   `RECYCLARR_AUTH_DISABLED` is `true`. Without a `subPath` mount, Kubernetes updates the file when
   the Secret changes, and the server uses the new key without a restart.
@@ -793,6 +796,7 @@ changes the pod spec, so the pod rolls onto that build. Dev chart versions follo
 [network-security]: ../../reference/server/security.mdx#network-security
 [web-ui]: ../../reference/server/web-ui.mdx
 [monitoring]: ../../reference/monitoring.mdx
+[provider-startup]: ../../reference/settings/resource-providers/index.mdx#startup
 [otel]: ../../reference/monitoring.mdx#opentelemetry
 [dev-builds]: ./docker.mdx#dev-builds
 [docker-one-off]: ./docker.mdx#one-off

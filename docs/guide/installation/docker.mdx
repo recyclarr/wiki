@@ -509,7 +509,8 @@ server:
 
 The image has a built-in Docker health check. Every 30 seconds it requests `/livez` on the
 [management port][monitoring] (`7983` inside the container) and marks the container unhealthy when
-the server does not respond. `docker ps` and `docker compose ps` show the result.
+the server does not respond. `docker ps` and `docker compose ps` show the result. A healthy
+container may still be [loading its guide data][provider-startup].
 
 The health check works without publishing port `7983`. Publish it only when something outside the
 container needs the health probes or Prometheus metrics, such as an uptime monitor:
@@ -607,6 +608,7 @@ services:
 [api-key]: ../../reference/server/security.mdx#api-key
 [cli-settings]: ../../reference/cli-settings.mdx
 [monitoring]: ../../reference/monitoring.mdx
+[provider-startup]: ../../reference/settings/resource-providers/index.mdx#startup
 [client-server-changes]: ../../reference/server/running.mdx#config-changes
 [compose-secrets]: https://docs.docker.com/compose/how-tos/use-secrets/
 [network-security]: ../../reference/server/security.mdx#network-security

@@ -11,11 +11,12 @@ Recyclarr has two programs:
 - **The CLI** (`recyclarr`) is a client. Each [command][cli] sends a request to a server and shows
   the result. Other programs can send the same requests through the [HTTP API][api].
 
-The server reads your YAML configuration and `settings.yml` when it starts. If `settings.yml` is not
-valid, the server does not start. A problem with one of your instances does not stop it: the server
-[leaves that instance out][instance-checks] and starts with the others. A persistent server applies
-later edits to your YAML configuration on its own, but needs a restart for changes to
-`settings.yml`. See [Configuration Changes](#config-changes).
+The server reads `settings.yml` when it starts. If that file is not valid, the server does not
+start. Otherwise it accepts connections, [loads its guide data][provider-startup], and then reads
+your YAML configuration. A problem with one of your instances does not stop it: the server
+[leaves that instance out][instance-checks] and syncs the others. A persistent server applies later
+edits to your YAML configuration on its own, but needs a restart for changes to `settings.yml`. See
+[Configuration Changes](#config-changes).
 
 `recyclarr-server --help` lists the command-line options the server accepts, and `--version` prints
 its version. Any other argument stops the server from starting. Set directories, the API key, and
@@ -85,9 +86,7 @@ loads the configuration again:
   already running finishes with the configuration it started with.
 - The server logs each new problem once, before that line. It does not check the files again until
   you change them again. Until you fix a problem, it stays in the [server diagnostics][diagnostics].
-- If a sync or another request that reads guide data is running during the once-a-minute check, the
-  server leaves your edit for the next check where none is running. The check for a sync request
-  runs even while another sync is running.
+- Both checks, for a sync request and once a minute, run even while a sync is running.
 
 Because each sync request checks the files first, a sync started right after you save an edit uses
 that edit, and [`--instance`][sync-instance] can name an instance you just added. Other requests,
@@ -118,6 +117,7 @@ apply to the next command.
 [env-vars]: ../env-vars.mdx
 [env-server-url]: ../env-vars.mdx#server-url
 [provider-updates]: ../settings/resource-providers/index.mdx#updates
+[provider-startup]: ../settings/resource-providers/index.mdx#startup
 [include-config]: ../configuration/include.mdx#config
 [file-tag]: ../configuration/value-substitution.mdx#files
 [diagnostics]: ./api.mdx#diagnostics

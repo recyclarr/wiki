@@ -28,10 +28,15 @@ An [ephemeral server][ephemeral], started by a CLI command, opens no management 
 listens. They do not check Sonarr or Radarr, so an unreachable instance never marks Recyclarr
 unhealthy.
 
-The server opens no port at all until startup finishes. Startup includes database migrations and the
-first download of the TRaSH Guides, which can take several minutes on a slow connection. Give the
-first check enough time, for example with a Kubernetes `startupProbe`. The [Helm chart][helm] sets
-up the probes for you.
+The probes do not check guide data either. The server [loads it after it listens][provider-startup],
+so a healthy server may not be able to sync yet. This is on purpose: if readiness failed without
+guide data, Kubernetes would stop routing traffic to the web UI while you look for the problem. To
+find out whether guide data is available, for example before a script starts a sync, use the
+provider data status request in the Server section of the [API reference][api-ref].
+
+The server opens its ports only after database migrations, which can take a while on slow storage
+after an upgrade. Give the first check enough time, for example with a Kubernetes `startupProbe`.
+The [Helm chart][helm] sets up the probes for you.
 
 The Docker image has a built-in health check that uses `/livez`. See [Health Check][docker-health].
 
@@ -87,6 +92,7 @@ have no link. Health probes and metric scrapes produce no traces.
 [api-docs]: ./server/api.mdx#api-reference
 [web-ui]: ./server/web-ui.mdx
 [job-status]: ./server/api.mdx#jobs
+[provider-startup]: ./settings/resource-providers/index.mdx#startup
 [port]: ./settings/server.mdx#port
 [bind-address]: ./settings/server.mdx#bind-address
 [management-port]: ./settings/server.mdx#management-port
