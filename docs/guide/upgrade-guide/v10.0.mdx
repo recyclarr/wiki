@@ -65,8 +65,41 @@ browser back only to addresses registered with it, so sign-in fails when the two
 Until you change the variable, the server logs a deprecation warning at every startup and lists the
 problem as a [server diagnostic][diagnostics].
 
+## Helm: `controller.podManagementPolicy` Deprecated {/*#pod-management-policy*/}
+
+The Helm chart value `controller.podManagementPolicy`, which applies only with
+`controller.kind: StatefulSet`, is deprecated. If you set it to `OrderedReady`, switch to the
+default, `Parallel`.
+
+With `OrderedReady`, a pod that an upgrade breaks, for example with a mistyped image tag, stays
+broken after you upgrade again with corrected values. Recyclarr is down until you delete that pod
+yourself. With `Parallel`, the second upgrade replaces it.
+
+Kubernetes rejects changes to this value on an installed release, so the switch recreates the
+StatefulSet:
+
+1. Delete the StatefulSet but keep its pod and claims. [StatefulSet][helm-statefulset] explains what
+   `<name>` is for your release:
+
+   ```bash
+   kubectl delete statefulset <name> --cascade=orphan
+   ```
+
+1. Remove the value and upgrade the release:
+
+   ```yml
+   controller:
+     kind: StatefulSet
+     podManagementPolicy: OrderedReady  # <<< REMOVED
+   ```
+
+   The upgrade creates the StatefulSet again, and it takes over the existing pod and claims.
+
+While the value is `OrderedReady`, `helm install` and `helm upgrade` print a deprecation warning.
+
 [env-redirect]: ../../reference/env-vars.mdx#auth-oidc-redirect-url
 [helm-oidc]: ../installation/kubernetes.mdx#oidc
+[helm-statefulset]: ../installation/kubernetes.mdx#statefulset
 [diagnostics]: ../../reference/server/api.mdx#diagnostics
 [list]: ../../cli/list/index.mdx
 [templates]: ../../cli/config/config-list-templates.mdx#format
