@@ -28,10 +28,13 @@ The UI also works in a phone's browser:
   width="300"
 />
 
-Each page has its own URL, so you can bookmark a page or open it in a new tab. `/` takes you to
-`/overview`. When you open a page without being signed in, the browser goes to `/sign-in` and
-returns to that page after you sign in. If you sign in from `/sign-in` itself, you go to
-`/overview`. In no-auth mode, `/sign-in` takes you on to the page you would reach after signing in.
+Each page has its own URL, so you can bookmark a page or open it in a new tab. The pages of an
+instance are under `/instances/<name>`, so if you rename the instance, bookmarks to its pages stop
+working. `/` takes you to `/overview`.
+
+When you open a page without being signed in, the browser goes to `/sign-in` and returns to that
+page after you sign in. If you sign in from `/sign-in` itself, you go to `/overview`. In no-auth
+mode, `/sign-in` takes you on to the page you would reach after signing in.
 
 The UI must be at the root of its host. You can put a reverse proxy in front of the server for TLS
 (see [Network Security][network-security]), but serving the UI under a path such as
