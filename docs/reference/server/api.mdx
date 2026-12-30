@@ -44,8 +44,10 @@ does not run them again.
 
 Server diagnostics are problems the server has right now that you need to fix, such as a deprecated
 setting or an instance it had to leave out of syncs. The server logs each problem when it finds it,
-and also keeps it in a list until the problem is gone. You see this list in three places:
+and also keeps it in a list until the problem is gone. You see this list in these places:
 
+- **Web UI**: The [web UI][web-ui] shows the current list, so you can check it without running a
+  sync.
 - **Notifications**: Every [sync notification][notifications] has a **Server** section with the
   current diagnostics. While the list is not empty, the server sends a notification after every
   sync, even when the sync itself had nothing to report.
@@ -76,6 +78,7 @@ updates that provider, up to one hour after the restart.
 
 [api]: /api
 [sync-timeout]: ../settings/server.mdx#sync-timeout
+[web-ui]: ./web-ui.mdx
 [notifications]: ../settings/notifications.mdx
 [sync]: ../../cli/sync.mdx
 [instance-checks]: ./instances.mdx#instance-checks
