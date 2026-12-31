@@ -10,6 +10,8 @@
   dependencyDashboardTitle: "Renovate Dashboard 🤖",
   dependencyDashboardAutoclose: false,
   configMigration: true,
+  // Indirect dependencies only get security fixes when the whole lock file is refreshed
+  lockFileMaintenance: { enabled: true },
   gitIgnoredAuthors: ["227055450+renohate[bot]@users.noreply.github.com"],
   packageRules: [
     {
