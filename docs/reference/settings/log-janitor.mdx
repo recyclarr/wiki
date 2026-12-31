@@ -4,9 +4,9 @@ title: Log Janitor
 description: Configure automatic cleanup of old log files
 ---
 
-The log janitor removes old server log files from `logs/server/` each time the server starts. These
-settings allow the user to alter the default cleanup behavior. For example, you may want logs to be
-cleaned up sooner or keep log files around longer.
+The log janitor removes old server log files from `logs/server/`. These settings allow the user to
+alter the default cleanup behavior. For example, you may want logs to be cleaned up sooner or keep
+log files around longer.
 
 ```yml
 log_janitor:
@@ -14,6 +14,11 @@ log_janitor:
 ```
 
 - `max_files` *(Default: `20`)*\
-  The maximum number of log files to keep, including the two files the server is writing to. If
-  there are more log files than the max allowed here, Log Janitor will remove the oldest log files.
-  The minimum is `0`. A value of `2` or less keeps only the files of the current run.
+  The maximum number of log files to keep. The minimum is `0`.
+
+  The server writes a debug log and a verbose log. Each starts a new file every day, and another
+  when a file reaches about 10 MB. Restarting the server does not start a new file.
+
+  Each log keeps up to half of `max_files`, and always at least one file. With the default of `20`,
+  that is 10 debug files and 10 verbose files, or about 200 MB in total. The server deletes the
+  oldest files whenever it opens a log file: at startup, on a new day, or when a file fills up.

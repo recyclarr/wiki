@@ -76,19 +76,24 @@ If you set [`RECYCLARR_CONFIG_DIR`][config-dir] or [`RECYCLARR_DATA_DIR`][data-d
 directory, look in `logs/server` under that directory instead. If you set both, the logs are under
 `RECYCLARR_DATA_DIR`.
 
-Each time the server starts, it creates two files with the start time in their names. No file is
-named just `debug.log`.
+Log files have the date in their names. No file is named just `debug.log`.
 
-- `recyclarr-server_<date>_<time>.debug.log`, for example
-  `recyclarr-server_2026-12-01_09-19-05.debug.log`: This is the most important file. This should
-  always be shared.
-- `recyclarr-server_<date>_<time>.verbose.log`: Contains very noisy information that is sometimes,
-  but not always, useful. You should not provide this file unless it is explicitly requested,
-  especially for help requests.
+- `recyclarr-debug-<date>.log`, for example `recyclarr-debug-20261230.log`: This is the most
+  important file. This should always be shared.
+- `recyclarr-verbose-<date>.log`: Contains very noisy information that is sometimes, but not always,
+  useful. You should not provide this file unless it is explicitly requested, especially for help
+  requests. The server creates it only when it has something to write there, so it may be missing.
 
-A [persistent server][persistent] writes to the same files until it stops. An ephemeral server,
-started by a CLI command, creates new files for each command. Share the file from the run that had
-the problem.
+Share the debug file from the day the problem happened. It holds every server run of that day,
+including the servers that CLI commands start. When a file is full, the log continues in a numbered
+one, such as `recyclarr-debug-20261230_001.log` and then `recyclarr-debug-20261230_002.log`. If that
+day has several debug files, share the one that covers the time of the problem. Copy it soon,
+because the server [deletes old log files][log-janitor].
+
+Recyclarr 9.3 and earlier create new files each time the server starts, named
+`recyclarr-server_<date>_<time>.debug.log` and `recyclarr-server_<date>_<time>.verbose.log`. Newer
+versions delete those files the first time the server starts, so copy any you need before you
+upgrade.
 
 With the Helm chart, copy the file from the running pod before the pod is replaced, because the
 default [storage][helm-storage] does not keep log files. In [CronJob mode][helm-cronjob], the pod
@@ -112,10 +117,10 @@ The CLI does not write log files. If a problem happens in the CLI itself, run th
 [linux-service]: ../installation/service/linux.mdx
 [config-dir]: ../../reference/env-vars.mdx#config-dir
 [data-dir]: ../../reference/env-vars.mdx#data-dir
-[persistent]: ../../reference/server/running.mdx#persistent
 [helm-storage]: ../installation/kubernetes.mdx#storage
 [helm-cronjob]: ../installation/kubernetes.mdx#cronjob
 [log-files]: ../../reference/settings/server.mdx#logging-files
+[log-janitor]: ../../reference/settings/log-janitor.mdx
 
 :::info
 
