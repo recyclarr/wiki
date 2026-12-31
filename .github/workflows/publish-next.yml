@@ -1,0 +1,40 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+name: Publish Next Docs
+
+# Recyclarr's Post Release workflow starts this for each major or minor release.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+
+permissions:
+  contents: read
+
+jobs:
+  publish-next:
+    name: Fast-forward master to next
+    runs-on: ubuntu-latest
+    steps:
+      # A push with the default GITHUB_TOKEN would not start the site build.
+      - name: Generate App Token
+        id: app-token
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: Iv23li5BoJP7gAdtDQkk
+          private-key: ${{ secrets.RECYCLARR_PRIVATE_KEY }}
+          permission-contents: write
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Without --force, Git rejects the push unless it is a fast-forward.
+      - name: Fast-forward master to next
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          gh auth setup-git
+          git push origin origin/next:refs/heads/master

@@ -11,8 +11,8 @@ Use `master` for retroactive documentation updates: clarifying existing features
 docs, rewording, configuration changes, and non-docs changes. Use `next` for documentation that
 describes unreleased features or breaking changes.
 
-On each Recyclarr minor or major release, `next` is fast-forward merged into `master` so that new
-feature docs publish alongside the release.
+On each Recyclarr minor or major release, Recyclarr's CI starts `publish-next.yml`, which
+fast-forwards `master` to `next` so that new feature docs publish alongside the release.
 
 ### Conventional Commits
 
