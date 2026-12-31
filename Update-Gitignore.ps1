@@ -18,7 +18,6 @@ gig node,macos
 $extraIgnore = @(
     "/build/"
     "/build2/"
-    "/.yarn/"
     "" # Keep this so we get a trailing newline
 )
 

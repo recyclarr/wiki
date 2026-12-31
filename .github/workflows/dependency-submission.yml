@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+name: Dependency Submission
+
+# GitHub does not read bun.lock, so without this Dependabot reports no vulnerabilities in indirect
+# dependencies.
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - .github/workflows/dependency-submission.yml
+      - bun.lock
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  submit:
+    name: Submit
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # required by the dependency submission API
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Submit bun.lock packages
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        env:
+          # Excluding them can also drop production packages (anchore/syft#5378)
+          SYFT_JAVASCRIPT_INCLUDE_DEV_DEPENDENCIES: true
+        with:
+          file: bun.lock
+          dependency-snapshot: true
+          upload-artifact: false
+          upload-release-assets: false

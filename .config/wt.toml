@@ -1,2 +1,2 @@
 [pre-start]
-yarn = "yarn install --immutable"
+bun = "bun install --frozen-lockfile"

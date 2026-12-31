@@ -40,14 +40,15 @@ YAML examples MUST use real `trash_id` values and validate against the schema.
 ## Verification
 
 - Run `pre-commit run --files <files>` on modified files.
-- Run `yarn build` after changing links, anchors, frontmatter IDs, sidebars, or redirects; broken
-  links fail the build and broken anchors print warnings.
+- Run `bun run build` (not `bun build`, which is Bun's bundler) after changing links, anchors,
+  frontmatter IDs, sidebars, or redirects; broken links fail the build and broken anchors print
+  warnings.
 
 ## Dependencies
 
 Declare a package in `package.json` only when repo code or config imports or runs it, or an
 installed package requires it as a peer dependency. Direct entries for transitive packages clutter
-the manifest and produce Renovate PRs that change nothing: Yarn installs a separate copy, and the
+the manifest and produce Renovate PRs that change nothing: Bun installs a separate copy, and the
 parent package keeps the version it requires.
 
 ## API Reference
@@ -60,7 +61,7 @@ parent package keeps the version it requires.
   status codes, headers, error codes, example bodies, or request examples. Each server change makes
   such text wrong without notice. Link to `/api` instead.
 - Link to `/api` itself, never to an operation anchor (`/api#...`). Scalar builds anchors in the
-  browser, so `yarn build` cannot check them; name the spec section in prose instead.
+  browser, so the site build cannot check them; name the spec section in prose instead.
 - Document server behavior that holds whatever the client: job lifecycle, what a diagnostic means
   and when it clears, validation outcomes, and API key setup.
 - When the spec lacks something a page needs, report it to the caller as a spec gap instead of

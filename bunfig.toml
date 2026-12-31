@@ -1,0 +1,7 @@
+[install]
+# Wait one day before accepting a new release, so a compromised one can be caught first
+minimumReleaseAge = 86400
+
+[run]
+# Package binaries such as docusaurus ask for Node; run them with Bun even where Node is installed
+bun = true

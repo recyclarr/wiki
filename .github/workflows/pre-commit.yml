@@ -26,15 +26,14 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Setup Node
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - name: Setup Bun
+        uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
         with:
-          node-version: 24
-          cache: yarn
+          install_args: bun
 
-      # The local prettier hook runs `yarn prettier` from node_modules
+      # The local prettier hook runs prettier from node_modules
       - name: Install Dependencies
-        run: yarn install
+        run: bun install --frozen-lockfile
 
       - name: Run pre-commit hooks
         uses: j178/prek-action@a823005f58e444f53aa44082571ac2cc45c38a87 # v3.1.3

@@ -11,7 +11,7 @@ project dependencies automatically.
 
 ### Installation
 
-First, install all required tools (Node.js, Yarn, etc.) using mise:
+First, install all required tools (Bun, etc.) using mise:
 
 ```bash
 mise install
@@ -22,22 +22,22 @@ This reads the project's `mise.toml` file and installs the correct versions auto
 Next, install project dependencies:
 
 ```bash
-yarn
+bun install
 ```
 
 ### Local Development
 
 ```bash
-yarn start
+bun run start
 ```
 
-This command starts a local development server and opens up a browser window. Most changes are
+This command starts a local development server at `http://localhost:4000`. Most changes are
 reflected live without having to restart the server.
 
 ### Build
 
 ```bash
-yarn build
+bun run build
 ```
 
 This command generates static content into the `build` directory and can be served using any static
@@ -49,8 +49,8 @@ Please follow the checklist below either before opening or during your pull requ
 
 - Read and follow the "Formatting Guidelines" below.
 - Ensure that the automated Github Workflows pass.
-- You've run `yarn start` to:
-  - Verify no errors or warnings in the console/yarn output (e.g. broken links).
+- You've run `bun run start` to:
+  - Verify no errors or warnings in the console output (e.g. broken links).
   - Check that the rendered version of your additions looks appropriate.
 
 ## Formatting Guidelines
@@ -146,5 +146,5 @@ spaces prevents this.
 To upgrade Docusaurus to latest:
 
 ```bash
-yarn upgrade @docusaurus/core@latest @docusaurus/preset-classic@latest
+bun update --latest "@docusaurus/*"
 ```

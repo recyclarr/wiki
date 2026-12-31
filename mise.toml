@@ -2,6 +2,6 @@
 ALGOLIA_APPLICATION_ID = "55D8QHPBTN"
 
 [tools]
-node = "24"
-yarn = "4"
+# CI installs Bun from this file, so pin it
+bun = "1.5.0"
 "github:algolia/cli" = "latest"

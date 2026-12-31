@@ -1,8 +1,6 @@
 #!/usr/bin/env pwsh
-yarn up `
-    "@docusaurus/core" `
-    "@docusaurus/preset-classic" `
-    "@docusaurus/faster" `
+bun update --latest `
+    "@docusaurus/*" `
     "docusaurus-plugin-sass" `
     "docusaurus-theme-github-codeblock" `
     "@mdx-js/react" `

@@ -3,9 +3,9 @@ repos:
     rev: v6.0.0
     hooks:
       - id: trailing-whitespace
-        exclude: (\.svg$|^\.yarn/)
+        exclude: \.svg$
       - id: end-of-file-fixer
-        exclude: (\.svg$|^\.yarn/)
+        exclude: \.svg$
       - id: check-yaml
       - id: check-json
         exclude: ^\.vscode/
@@ -29,6 +29,6 @@ repos:
     hooks:
       - id: prettier
         name: Prettier
-        entry: yarn prettier --write --ignore-unknown
-        language: node
+        entry: bun run prettier --write --ignore-unknown
+        language: system
         types_or: [javascript, jsx, ts, tsx, css, scss]
