@@ -630,6 +630,17 @@ In the other direction, a group under `add` in `B` syncs even if `A` lists it un
 
 ## Tips & Information {/*#tips*/}
 
+### Checking the Merged Result {/*#check-result*/}
+
+To check what an instance syncs after its includes are merged and guide defaults are applied, open
+the instance in the [web UI][web-ui] of a persistent server. Programs can read the same through the
+[HTTP API][api]. If your latest edit has errors, both keep returning the
+[last working settings][instance-checks], because syncs still use those.
+
+[web-ui]: ../server/web-ui.mdx
+[api]: /api
+[instance-checks]: ../server/instances.mdx#instance-checks
+
 ### Include File Structure {/*#include-file-structure*/}
 
 import IncludeDirectory from '@site/src/partials/_include-templates-dir.mdx'
