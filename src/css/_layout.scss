@@ -30,6 +30,16 @@ td[align="center"] {
   max-width: 100%;
 }
 
+/* Footer sponsor logo - Docusaurus dims linked footer logos to 50% opacity by default */
+a[class*="footerLogoLink"] {
+  opacity: 1;
+}
+
+.footer__logo {
+  height: auto;
+  border-radius: var(--ifm-global-radius);
+}
+
 /* Main wrapper - centers docs layout (sidebar + content)
  * React Native uses max-width: 1400px for centered documentation layout
  */

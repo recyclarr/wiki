@@ -143,6 +143,14 @@ const config: Config = {
     },
     footer: {
       style: "dark",
+      // Sponsor credit: Blacksmith sponsors Recyclarr's CI.
+      logo: {
+        alt: "CI powered by Blacksmith",
+        src: "img/blacksmith.png",
+        href: "https://www.blacksmith.sh/",
+        width: 300,
+        height: 103,
+      },
       links: [
         {
           title: "Community",
