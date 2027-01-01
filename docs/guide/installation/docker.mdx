@@ -147,19 +147,31 @@ In the tag, any character in the branch name other than a letter, digit, or `-` 
 branch `feat/x` is tagged `feat-x`. A branch name that does not start with a letter gets a `b-`
 prefix.
 
-The tag moves to each new build of its branch. To stay on one build, pin its digest:
+The branch tag moves to each new build of its branch. Each `master` build also gets its own version
+tag, which you can use to stay on that build:
 
 ```yml
 services:
   recyclarr:
-    image: ghcr.io/recyclarr/recyclarr-dev:master@sha256:<digest>
+    image: ghcr.io/recyclarr/recyclarr-dev:9.4.1-master.3
+```
+
+The version is a prerelease of the next release. The last number counts the commits since the
+previous release, so it can skip numbers between builds.
+
+Other branches have no version tags. To stay on one of their builds, pin its digest:
+
+```yml
+services:
+  recyclarr:
+    image: ghcr.io/recyclarr/recyclarr-dev:feat-x@sha256:<digest>
 ```
 
 The image label `org.opencontainers.image.revision` holds the commit SHA of the build.
 
-When a newer build of the same branch replaces an image, the old image is deleted 30 days after its
-own build. A digest pin to a replaced build can stop working once that build is older than 30 days.
-The latest build of each branch is kept, even after the branch is deleted.
+Dev images are deleted 30 days after their build, even when they are the latest build of their
+branch. The image tagged `master` and at least the 10 newest `master` versions are always kept. Once
+a build is deleted, its version tag and digest stop working.
 
 For Kubernetes, a matching dev chart is available; see [Dev Chart][helm-dev].
 

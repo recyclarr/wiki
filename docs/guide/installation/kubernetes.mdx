@@ -757,18 +757,27 @@ ports, or probes.
 ## Dev Chart {/*#dev-chart*/}
 
 Each [dev image][dev-builds] has a matching dev chart. These are extremely unstable and not for
-production Sonarr or Radarr instances. The dev chart for a branch has version `0.0.0-<branch>`, with
-the branch name changed the same way as the image tag, and it defaults to that branch's dev image:
+production Sonarr or Radarr instances.
+
+The chart for a `master` build has the same version as its image, such as `9.4.1-master.3`. To
+install the newest one, use a version range that ends in `-0`, which makes it include prereleases:
 
 ```bash
 helm install recyclarr oci://ghcr.io/recyclarr/charts-dev/recyclarr \
-  --version 0.0.0-master -f values.yaml
+  --version '>=9.4.0-0' -f values.yaml
 ```
 
+Every `master` build publishes a new chart version. To follow `master` automatically, set the same
+range as the chart version in a GitOps tool such as Flux.
+
+The chart for any other branch has version `0.0.0-<branch>`, with the branch name changed the same
+way as the image tag. The range above never selects these charts, because `0.0.0` is lower than
+`9.4.0`. To install one, set its exact version.
+
 Each dev chart is published with a build of its dev image and pins that build by digest: it sets
-`image.tag` to `<branch>@sha256:<digest>`. Upgrading to or applying a newly published dev chart
-changes the pod spec, so the pod rolls onto that build. Dev chart versions follow the same
-[retention][dev-builds] as dev images.
+`image.tag` to `<version>@sha256:<digest>` for `master` and `<branch>@sha256:<digest>` for other
+branches. Upgrading to or applying a newly published dev chart changes the pod spec, so the pod
+rolls onto that build. Dev charts follow the same [retention][dev-builds] as dev images.
 
 [api-key]: ../../reference/server/security.mdx#api-key
 [sign-in]: ../../reference/server/security.mdx#sign-in
